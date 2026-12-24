@@ -1,16 +1,17 @@
 import ast
 import csv
 import datetime
+import io
 import secrets
 
 from crud.game_mode import create_game_mode, get_game_mode_by_name, get_game_modes, update_game_mode
 from crud.player import create_player, get_all_players, get_player_by_nick
 from decorators import admin_required
 from extensions import db
-from flask import Blueprint, flash, redirect, render_template, request, url_for
+from flask import Blueprint, Response, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
 from flask_wtf.csrf import CSRFProtect
-from models.models import GameMode, Player
+from models.models import GameMode, Match, Player
 from schemas.schemas import MatchCreateWithPlayersID, PlayerCreate
 from services.match_service import MatchService
 from werkzeug.security import generate_password_hash
@@ -241,6 +242,30 @@ def import_matches():
         return redirect(url_for("admin.import_matches"))
 
     return render_template("admin/import_matches.html")
+
+@admin_bp.route("/export_matches")
+@login_required
+@admin_required
+def export_matches():
+    # ten sam format co import: id,a,b,winner,date,multi_game (od najnowszego), a = zwyciezcy
+    output = io.StringIO()
+    writer = csv.writer(output)
+    writer.writerow(["id", "a", "b", "winner", "date", "multi_game"])
+
+    matches = Match.query.order_by(Match.date.desc(), Match.id.desc()).all()
+    for match in matches:
+        winners = [mp.player.nick for mp in match.players if mp.is_winner]
+        losers = [mp.player.nick for mp in match.players if not mp.is_winner]
+        writer.writerow(
+            [match.id, winners, losers, "a", match.date.strftime("%Y-%m-%d %H:%M:%S"), len(winners) > 1]
+        )
+
+    return Response(
+        output.getvalue(),
+        mimetype="text/csv",
+        headers={"Content-Disposition": "attachment; filename=matches.csv"},
+    )
+
 
 @admin_bp.route("/clear_db", methods=["GET", "POST"])
 @login_required
