@@ -175,19 +175,25 @@ def get_match_players_elo_changes_by_match_id(db, match_id: int) -> list[MatchPl
 #     return results
 
 
-def get_all_matches_with_nicknames(db) -> list[MatchWithPlayers]:
+def get_all_matches_with_nicknames(db, since=None, limit=None) -> list[MatchWithPlayers]:
 
     # mankament nie spojosci nazw players->match_players (dupcyc to)
 
-    matches = (
+    query = (
         db.query(Match)
         .options(
             joinedload(Match.players).joinedload(MatchPlayer.player),
             joinedload(Match.game_mode),
         )
-        .order_by(Match.date.desc())
-        .all()
+        .order_by(Match.date.desc(), Match.id.desc())
     )
+
+    if since:
+        query = query.filter(Match.date >= since)
+    if limit:
+        query = query.limit(limit)
+
+    matches = query.all()
 
     result = []
     for match in matches:
@@ -238,3 +244,61 @@ def get_all_matches_with_nicknames(db) -> list[MatchWithPlayers]:
 #         result.append(match_data)
 #
 #     return result
+
+
+def get_player_stats(db, player_id: int) -> dict:
+    # statystyki liczone w pythonie, mecze jednego gracza jest ich na tyle malo, ze nie trzeba sql
+
+    matches = (
+        db.query(Match)
+        .join(MatchPlayer)
+        .filter(MatchPlayer.player_id == player_id)
+        .options(
+            joinedload(Match.players).joinedload(MatchPlayer.player),
+            joinedload(Match.game_mode),
+        )
+        .order_by(Match.date.desc(), Match.id.desc())
+        .all()
+    )
+
+    history = []
+    opponents = {}  # nick -> [meczow, wygranych ze mna, przegranych ze mna]
+    wins = 0
+
+    for match in matches:
+        me = next(mp for mp in match.players if mp.player_id == player_id)
+        mine = [mp.player.nick for mp in match.players if mp.is_winner == me.is_winner]
+        theirs = [mp.player.nick for mp in match.players if mp.is_winner != me.is_winner]
+
+        wins += me.is_winner
+        for nick in theirs:
+            row = opponents.setdefault(nick, [0, 0, 0])
+            row[0] += 1
+            row[1 if me.is_winner else 2] += 1
+
+        history.append(
+            {
+                "match": match,
+                "won": me.is_winner,
+                "elo_change": round(me.elo_change, 1),
+                "mine": mine,
+                "theirs": theirs,
+            }
+        )
+
+    total = len(matches)
+    by_games = sorted(opponents.items(), key=lambda o: -o[1][0])
+    nemesis = max(opponents.items(), key=lambda o: o[1][2], default=None)
+    victim = max(opponents.items(), key=lambda o: o[1][1], default=None)
+
+    return {
+        "total": total,
+        "wins": wins,
+        "losses": total - wins,
+        "win_ratio": round(100 * wins / total, 1) if total else 0,
+        "last": history[0] if history else None,
+        "top_opponents": [(nick, row[0]) for nick, row in by_games[:3]],
+        "nemesis": nemesis if nemesis and nemesis[1][2] else None,
+        "victim": victim if victim and victim[1][1] else None,
+        "history": history,
+    }

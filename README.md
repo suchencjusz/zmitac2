@@ -37,21 +37,36 @@
 
 ```
 services:
-  web:
-    image: suchencjusz/zmitac2:main
-    ports:
-      - "5000:5000"
+  db:
+    image: postgres:16-alpine
     environment:
-      - MONGO_URI=mongodb+srv://
-      - ADMIN_PASSWORD=dupa1234
-    #volumes:
-    # - ./custom.css:/app/app/static/styles.css
+      - POSTGRES_USER=zmitac
+      - POSTGRES_PASSWORD=zmitac_password
+      - POSTGRES_DB=zmitac
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  web:
+    image: suchencjusz/zmitac2:turbo
+    ports:
+      - "5001:5001"
+    environment:
+      - DATABASE_URL=postgresql://zmitac:zmitac_password@db:5432/zmitac
+      - SECRET_KEY=change_me
+      - ADMIN_NICK=admin
+      - ADMIN_PASSWORD=change_me_too
+    depends_on:
+      - db
     restart: unless-stopped
 
   cloudflared:
     image: cloudflare/cloudflared
     command: tunnel --token ${TOKEN}
     restart: unless-stopped
+
+volumes:
+  postgres_data:
 ```
 
 ### development

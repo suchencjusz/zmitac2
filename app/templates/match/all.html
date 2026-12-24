@@ -5,7 +5,7 @@
 <div id="stats-matches-short">
     <h2>Wszystkie mecze ({{ matches|length }})</h2>
 
-    Ostatni mecz miał miejsce 3 dni temu. (to do:)
+    {% if last_match_str %}Ostatni mecz: {{ last_match_str }}.{% endif %}
 
     <div class="table-wrapper">
         <table>

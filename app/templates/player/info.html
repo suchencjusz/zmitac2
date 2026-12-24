@@ -1,13 +1,80 @@
 {% extends "base.html" %}
 
+{% macro nicks(list) %}{% for nick in list %}<a href="{{ url_for('player.info', player_nick=nick) }}">{{ nick }}</a>{% if not loop.last %}, {% endif %}{% endfor %}{% endmacro %}
+
+{% macro result(row) %}<span class="{{ 'win' if row.won else 'lose' }}">{{ "Wygrana" if row.won else "Przegrana" }} ({{ "%+.1f"|format(row.elo_change) }})</span>{% endmacro %}
+
 {% block content %}
 
-<div id="player-info">
-    <p>{{ player.nick }}</p>
-    <p>{{ player.judge }}</p>
-    <p>{{ player.admin }}</p>
-    <p>{{ player.elo }}</p>
-    <p>{{ player.matches }}</p>
+<h2>{{ player.nick }}</h2>
+
+<div class="player-grid">
+
+    <div class="stats-box">
+        <h3>Statystyki</h3>
+        <p class="leader"><b>ELO</b><i></i><span>{{ player.elo|round(1) }}</span></p>
+        <p class="leader"><b>Wszystkie mecze</b><i></i><span>{{ stats.total }}</span></p>
+        <p class="leader"><b>Wygrane</b><i></i><span>{{ stats.wins }}</span></p>
+        <p class="leader"><b>Przegrane</b><i></i><span>{{ stats.losses }}</span></p>
+        <p class="leader"><b>Win ratio</b><i></i><span>{{ stats.win_ratio }}%</span></p>
+    </div>
+
+    <div class="stats-box">
+        <h3>Ostatni mecz</h3>
+        {% if stats.last %}
+        <p class="leader"><b>Data</b><i></i><span><a href="{{ url_for('match.info', match_id=stats.last.match.id) }}">{{ stats.last.match.date.strftime('%Y-%m-%d %H:%M') }}</a></span></p>
+        <p class="leader"><b>Przeciwnik</b><i></i><span>{{ nicks(stats.last.theirs) }}</span></p>
+        <p class="leader"><b>Wynik</b><i></i><span>{{ result(stats.last) }}</span></p>
+        {% else %}
+        <p>Brak meczy</p>
+        {% endif %}
+    </div>
+
+    <div class="stats-box">
+        <h3>Najczęstsi przeciwnicy</h3>
+        {% for nick, count in stats.top_opponents %}
+        <p class="leader"><b><a href="{{ url_for('player.info', player_nick=nick) }}">{{ nick }}</a></b><i></i><span>{{ count }} meczy</span></p>
+        {% else %}
+        <p>Brak danych</p>
+        {% endfor %}
+    </div>
+
+    <div class="stats-box">
+        <h3>Osobiste relacje</h3>
+        {% if stats.nemesis %}
+        <p class="leader"><b>Nemezis</b><i></i><span><a href="{{ url_for('player.info', player_nick=stats.nemesis[0]) }}">{{ stats.nemesis[0] }}</a> ({{ stats.nemesis[1][2] }}/{{ stats.nemesis[1][0] }} przegranych)</span></p>
+        {% endif %}
+        {% if stats.victim %}
+        <p class="leader"><b>Ofiara</b><i></i><span><a href="{{ url_for('player.info', player_nick=stats.victim[0]) }}">{{ stats.victim[0] }}</a> ({{ stats.victim[1][1] }}/{{ stats.victim[1][0] }} wygranych)</span></p>
+        {% endif %}
+        {% if not stats.nemesis and not stats.victim %}
+        <p>Brak danych</p>
+        {% endif %}
+    </div>
+
+</div>
+
+<div class="stats-box">
+    <h3>Historia meczy</h3>
+
+    <div class="table-wrapper">
+        <table class="stats-table">
+            <tr>
+                <th>Data</th>
+                <th>Gracze</th>
+                <th>ELO</th>
+            </tr>
+            {% for row in stats.history %}
+            <tr>
+                <td class="nowrap"><a href="{{ url_for('match.info', match_id=row.match.id) }}">{{ row.match.date.strftime('%Y-%m-%d') }}<br>{{ row.match.date.strftime('%H:%M') }}</a></td>
+                <td>{{ nicks(row.mine) }} vs {{ nicks(row.theirs) }}</td>
+                <td class="nowrap {{ 'win' if row.won else 'lose' }}">{{ "%+.1f"|format(row.elo_change) }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="3">Brak meczy</td></tr>
+            {% endfor %}
+        </table>
+    </div>
 </div>
 
 {% endblock %}
