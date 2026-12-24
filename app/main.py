@@ -5,6 +5,7 @@ from extensions import db, ensure_admin_user, init_db, login_manager
 from flask import Flask, flash, render_template
 from flask_wtf.csrf import CSRFProtect
 from models.models import Player
+from werkzeug.middleware.proxy_fix import ProxyFix
 
 
 def create_app(config: Config) -> Flask:
@@ -29,8 +30,8 @@ def create_app(config: Config) -> Flask:
         WTF_CSRF_ENABLED=config.WTF_CSRF_ENABLED,
     )
 
-    # Debug: print the final database URI used
-    print("DEBUG: SQLALCHEMY_DATABASE_URI is set to:", app.config.get("SQLALCHEMY_DATABASE_URI"))
+    # za Cloudflare Tunnel aplikacja widzi http, a przegladarka https (potrzebne m.in. dla WebAuthn)
+    app.wsgi_app = ProxyFix(app.wsgi_app, x_proto=1)
 
     #
     # basic flask and db

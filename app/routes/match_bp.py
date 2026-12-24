@@ -38,9 +38,6 @@ def info(match_id):
     # tu skonczyles i
     # https://127.0.0.1:5001/match/info/1 nie dziala
 
-    print(match_players)
-    print(match_record)
-
     judge_player = get_player_by_id(get_db(), match_record.creator_id)
 
     if len(match_players) > 2:

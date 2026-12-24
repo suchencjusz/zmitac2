@@ -10,7 +10,7 @@ from utils.auth import (
     verify_and_save_credential,
     verify_credential,
 )
-from webauthn.helpers.exceptions import InvalidRegistrationResponse
+from webauthn.helpers.exceptions import InvalidAuthenticationResponse, InvalidRegistrationResponse
 
 webauthn_bp = Blueprint("webauthn", __name__)
 
@@ -31,11 +31,14 @@ def verify_webauthn():
 
     try:
         player = verify_credential(credential_data, session_login_challenge)
-        login_user(player)
-        return make_response({"verified": True}, 201)
-    except InvalidRegistrationResponse as e:
-        print(f"Registration error: {str(e)}")
+    except InvalidAuthenticationResponse:
         return make_response({"verified": False, "error": "error"}, 400)
+
+    if not player:
+        return make_response({"verified": False, "error": "Unknown credential"}, 400)
+
+    login_user(player)
+    return make_response({"verified": True}, 201)
 
 
 @webauthn_bp.route("/login_webauthn_partial", methods=["POST"])

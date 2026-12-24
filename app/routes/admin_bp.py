@@ -1,6 +1,7 @@
 import ast
 import csv
 import datetime
+import secrets
 
 from crud.game_mode import create_game_mode, get_game_mode_by_name, get_game_modes, update_game_mode
 from crud.player import create_player, get_all_players, get_player_by_nick
@@ -181,7 +182,7 @@ def import_matches():
                     if not player:
                         player_data = PlayerCreate(
                             nick=nick,
-                            password=generate_password_hash("default123"),
+                            password=generate_password_hash(secrets.token_urlsafe(16)),
                             admin=False,
                             judge=False,
                             elo=1000.0
@@ -194,7 +195,7 @@ def import_matches():
                     if not player:
                         player_data = PlayerCreate(
                             nick=nick,
-                            password=generate_password_hash("default123"),
+                            password=generate_password_hash(secrets.token_urlsafe(16)),
                             admin=False,
                             judge=False,
                             elo=1000.0

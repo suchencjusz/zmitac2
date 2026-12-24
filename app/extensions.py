@@ -45,11 +45,14 @@ def ensure_admin_user():
     from models.models import Player
 
     admin_nick = os.environ.get("ADMIN_NICK", "admin")
-    admin_pass = os.environ.get("ADMIN_PASSWORD", "admin")
+    admin_pass = os.environ.get("ADMIN_PASSWORD")
 
     admin = get_player_by_nick(db.session, admin_nick)
 
     if not admin:
+        if not admin_pass:
+            raise RuntimeError("Ustaw zmienną środowiskową ADMIN_PASSWORD, aby utworzyć konto admina.")
+
         admin = Player(
             nick=admin_nick,
             password=generate_password_hash(admin_pass),

@@ -55,7 +55,7 @@ def prepare_credential_creation(player: Player):
     public_credential_creation_options = webauthn.generate_registration_options(
         rp_id=_hostname(),
         rp_name="zmitac2",
-        user_id=bytes(player.id),
+        user_id=str(player.id).encode(),
         user_name=player.nick,
     )
 
