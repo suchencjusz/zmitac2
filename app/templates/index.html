@@ -13,30 +13,59 @@ ostatni update: <u>19.10.2025</u>
     </div>
     
     <div class="home-basic-info-item">
-        <span class="info-label">5 ostatnich meczy:</span>
-        <span class="info-value">z dzisiaj to do:</span>
+        <span class="info-label">Meczy dzisiaj:</span>
+        <span class="info-value"><u>{{ matches_today_count }}</u></span>
     </div>
 </div>
+
+{% if matches_today %}
+<div class="table-wrapper">
+    <table>
+        <tr>
+            <th>Zwycięzcy</th>
+            <th>Przegrani</th>
+        </tr>
+        {% for match in matches_today %}
+        <tr class="{% if match.is_ranked %}match-ranked{% else %}match-friendly{% endif %}">
+            <td>
+                {% for player in match.winners %}
+                    <a href="{{ url_for('player.info', player_nick=player.nick) }}">{{ player.nick }}</a>{% if not loop.last %}, {% endif %}
+                {% endfor %}
+            </td>
+            <td>
+                {% for player in match.losers %}
+                    <a href="{{ url_for('player.info', player_nick=player.nick) }}">{{ player.nick }}</a>{% if not loop.last %}, {% endif %}
+                {% endfor %}
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+{% else %}
+<p>Brak meczy dzisiaj :c</p>
+{% endif %}
 
 <div id="home-grid">
     <div class="grid-item info">
         <span class="info-label">Top Gracz</span>
-        <span class="info-value">xxx (ELO: xx)</span>
+        <span class="info-value">
+            {% if top_player %}<a href="{{ url_for('player.info', player_nick=top_player.nick) }}">{{ top_player.nick }}</a> (ELO: {{ top_player.elo|round(1) }}){% else %}-{% endif %}
+        </span>
     </div>
 
     <div class="grid-item">
         <span class="info-label">Liczba Sędziów</span>
-        <span class="info-value">3</span>
+        <span class="info-value">{{ judges_count }}</span>
     </div>
 
     <div class="grid-item">
         <span class="info-label">Liczba Graczy</span>
-        <span class="info-value">20</span>
+        <span class="info-value">{{ players_count }}</span>
     </div>
 
     <div class="grid-item">
         <span class="info-label">Liczba Meczy</span>
-        <span class="info-value">400</span>
+        <span class="info-value">{{ matches_count }}</span>
     </div>
 </div>
 

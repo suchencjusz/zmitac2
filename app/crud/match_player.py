@@ -175,19 +175,25 @@ def get_match_players_elo_changes_by_match_id(db, match_id: int) -> list[MatchPl
 #     return results
 
 
-def get_all_matches_with_nicknames(db) -> list[MatchWithPlayers]:
+def get_all_matches_with_nicknames(db, since=None, limit=None) -> list[MatchWithPlayers]:
 
     # mankament nie spojosci nazw players->match_players (dupcyc to)
 
-    matches = (
+    query = (
         db.query(Match)
         .options(
             joinedload(Match.players).joinedload(MatchPlayer.player),
             joinedload(Match.game_mode),
         )
-        .order_by(Match.date.desc())
-        .all()
+        .order_by(Match.date.desc(), Match.id.desc())
     )
+
+    if since:
+        query = query.filter(Match.date >= since)
+    if limit:
+        query = query.limit(limit)
+
+    matches = query.all()
 
     result = []
     for match in matches:

@@ -1,9 +1,10 @@
 import datetime
 
+from crud.match import get_last_match
 from crud.match_player import get_all_matches_with_nicknames
 from crud.player import get_all_players, get_player_by_id
 from decorators import judge_required
-from extensions import get_db
+from extensions import generate_elegant_datetime_ago, get_db
 from flask import Blueprint, flash, render_template, request, redirect
 from flask_login import current_user, login_required
 from flask_wtf.csrf import CSRFProtect
@@ -19,7 +20,9 @@ match_bp = Blueprint("match", __name__)
 @match_bp.route("/all", methods=["GET"])
 def all():
     matches = get_all_matches_with_nicknames(get_db())
-    return render_template("match/all.html", matches=matches)
+    last_match = get_last_match(get_db())
+    last_match_str = generate_elegant_datetime_ago(last_match.date) if last_match else ""
+    return render_template("match/all.html", matches=matches, last_match_str=last_match_str)
 
 
 # todo: game from db ofc
