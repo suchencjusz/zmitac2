@@ -1,6 +1,7 @@
 import os
 
 os.environ["TESTING"] = "True"
+os.environ.setdefault("ADMIN_PASSWORD", "admin123")
 
 import pytest
 from config import TestConfig

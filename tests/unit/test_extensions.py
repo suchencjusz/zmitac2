@@ -1,3 +1,4 @@
+import pytest
 from extensions import db, ensure_admin_user, get_db, init_db, login_manager
 from flask import Flask
 from models.models import GameMode, Player
@@ -66,3 +67,15 @@ def test_ensure_admin_user_idempotent(monkeypatch):
         admin = Player.query.filter_by(nick="admin").first()
         assert admin.admin is True
         assert admin.judge is True
+
+
+def test_admin_requires_password_env(monkeypatch):
+    monkeypatch.setenv("ADMIN_NICK", "nowy_admin")
+    monkeypatch.delenv("ADMIN_PASSWORD")
+    app = Flask(__name__)
+    app.config.update(SECRET_KEY="testsecret", SQLALCHEMY_DATABASE_URI="sqlite:///:memory:")
+    db.init_app(app)
+    with app.app_context():
+        db.create_all()
+        with pytest.raises(RuntimeError):
+            ensure_admin_user()
