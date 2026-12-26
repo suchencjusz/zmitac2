@@ -1,4 +1,5 @@
 import os
+from datetime import datetime
 
 from config import Config, TestConfig
 from extensions import db, ensure_admin_user, init_db, login_manager
@@ -6,6 +7,11 @@ from flask import Flask, flash, render_template
 from flask_wtf.csrf import CSRFProtect
 from models.models import Player
 from werkzeug.middleware.proxy_fix import ProxyFix
+
+
+def is_snow_season(now: datetime) -> bool:
+    # snieg co roku od 6.12 do 31.12
+    return now.month == 12 and now.day >= 6
 
 
 def create_app(config: Config) -> Flask:
@@ -89,6 +95,10 @@ def create_app(config: Config) -> Flask:
     def test_flash():
         flash("Test flash message", "success")
         return render_template("index.html")
+
+    @app.context_processor
+    def inject_snow():
+        return {"snow": is_snow_season(datetime.now(config.get_timezone()))}
 
     @app.errorhandler(404)
     def not_found_error(error):
