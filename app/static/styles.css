@@ -58,6 +58,29 @@ ul, ol, li {
     100% { color: #00FF00; }
 }
 
+.anim-rainbow {
+    font-size: 1.5em;
+    font-weight: bold;
+    background: linear-gradient(90deg, #FF0000, #FFFF00, #00FF00, #00FFFF, #FF00FF, #FF0000);
+    background-size: 200% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+    animation: anim_rainbow 3s linear infinite;
+}
+
+@keyframes anim_rainbow {
+    0% { background-position: 0% 0; }
+    100% { background-position: -200% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .anim-rainbow {
+        animation: none;
+    }
+}
+
 .anim-rotate {
     animation: anim_funk 3s infinite;
 }
