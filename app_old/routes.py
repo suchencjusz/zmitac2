@@ -1,5 +1,17 @@
-from datetime import datetime
+import csv
+import os
+import tempfile
+from datetime import datetime, timedelta
 
+import os
+import tempfile
+
+from flask import flash, redirect, render_template, request, send_file, session, url_for
+from flask_limiter import Limiter
+from flask_limiter.util import get_remote_address
+from pytz import timezone
+
+from app import app
 from app.queries import (
     add_match,
     add_player,
@@ -10,15 +22,11 @@ from app.queries import (
     get_matches_from_today,
     get_most_active_player_today,
     get_most_winning_player_today,
+    get_player_by_id,
     get_player_matches_data_by_nickname,
     get_players_with_best_win_ratio,
 )
 from config import Config
-from flask import flash, redirect, render_template, request, session, url_for
-from flask_limiter import Limiter
-from flask_limiter.util import get_remote_address
-
-from app import app
 
 limiter = Limiter(
     app=app,
@@ -76,6 +84,14 @@ def add_match_route():
                 if not players1 or not players2:
                     flash("Panocku wybierz tych graczy!", "error")
                     return redirect(url_for("add_match_route"))
+                
+                if len(players1) != len(players2):
+                    flash("Panocku liczba graczy w obu drużynach musi być równa!", "error")
+                    return redirect(url_for("add_match_route"))
+                
+                if set(players1) & set(players2):
+                    flash("Panocku wybierz różnych graczy w obu drużynach!", "error")
+                    return redirect(url_for("add_match_route"))
 
                 add_match(
                     who_won=who_won,
@@ -88,6 +104,14 @@ def add_match_route():
                 player1id = request.form["player1id"]
                 player2id = request.form["player2id"]
 
+                if not player1id or not player2id:
+                    flash("Panocku wybierz tych graczy!", "error")
+                    return redirect(url_for("add_match_route"))
+
+                if player1id == player2id:
+                    flash("Panocku wybierz różnych graczy!", "error")
+                    return redirect(url_for("add_match_route"))
+                
                 add_match(
                     player1id=player1id,
                     player2id=player2id,
@@ -104,7 +128,7 @@ def add_match_route():
     now = datetime.now(app.config["TIMEZONE"])
     return render_template(
         "add_match.html",
-        players=list(get_all_players()),
+        players=sorted(get_all_players(), key=lambda p: p["nickname"]),
         today=now.date().isoformat(),
         now=now.strftime("%H:%M"),
     )
@@ -146,8 +170,45 @@ def ranking():
     return render_template("ranking.html", players=best_ratio_players)
 
 
+@app.route("/export", methods=["GET"])
+def export():
+    if not session.get("logged_in"):
+        flash("Panocku zaloguj się!", "error")
+        return redirect(url_for("login"))
+
+    all_matches = list(get_all_matches())
+
+    temp_dir = tempfile.gettempdir()
+    csv_path = os.path.join(temp_dir, "matches.csv")
+
+    with open(csv_path, mode="w") as file:
+        writer = csv.writer(file, delimiter=",", quotechar='"', quoting=csv.QUOTE_MINIMAL)
+        writer.writerow(["id", "a", "b", "winner", "date", "multi_game"])
+
+        for m in all_matches:
+            a = []
+            b = []
+
+            if m["multi_game"]:
+                for i in range(len(m["players1"])):
+                    player1 = get_player_by_id(m["players1"][i])
+                    player2 = get_player_by_id(m["players2"][i])
+                    a.append(player1["nickname"])
+                    b.append(player2["nickname"])
+            else:
+                a.append(get_player_by_id(m["player1id"])["nickname"])
+                b.append(get_player_by_id(m["player2id"])["nickname"])
+
+            if m["who_won"] == "player1" or m["who_won"] == "players1":
+                writer.writerow([m["_id"], a, b, "a", m["date"], m["multi_game"]])
+            else:
+                writer.writerow([m["_id"], a, b, "b", m["date"], m["multi_game"]])
+
+    return send_file(csv_path, as_attachment=True, download_name="matches.csv")
+
+
 @app.route("/login", methods=["GET", "POST"])
-@limiter.limit("3 per minute")
+@limiter.limit("8 per minute")
 def login():
     if request.method == "POST":
         if request.form["password"] == Config.ADMIN_PASSWORD:

@@ -13,10 +13,12 @@ __pycache__/
 venv/
 venv2/
 venv_old/
+venv_old*/
 
 # Environment variables and miscellaneous
 .env
 *.env
+venv_old
 
 # Distribution / packaging
 build/
