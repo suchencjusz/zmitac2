@@ -30,3 +30,14 @@ def test_exported_matches_can_be_imported_back(app, test_client):
         db.session.query(Match).delete()
         db.session.commit()
 
+
+
+def test_clear_db_keeps_admin_and_default_game_mode(app, test_client):
+    from models.models import GameMode, Player
+
+    test_client.post("/auth/login", data={"nick": "admin", "password": "admin123"})
+    test_client.post("/admin/clear_db")
+
+    with app.app_context():
+        assert Player.query.filter_by(nick="admin").first() is not None
+        assert GameMode.query.filter_by(name="8-ball").first() is not None
