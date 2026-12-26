@@ -60,9 +60,9 @@ def create_app(config: Config) -> Flask:
     #
     # blueprints
     #
-    from routes.index_bp import index_bp
     from routes.admin_bp import admin_bp
     from routes.auth_bp import auth_bp
+    from routes.index_bp import index_bp
     from routes.info_bp import info_bp
     from routes.judge_bp import judge_bp
     from routes.match_bp import match_bp

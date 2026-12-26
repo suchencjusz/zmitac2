@@ -1,5 +1,3 @@
-
-
 from models.models import Player
 
 

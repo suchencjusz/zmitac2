@@ -1,13 +1,10 @@
 import os
+from datetime import datetime
+from typing import Optional
 
 from flask_login import LoginManager
 from flask_sqlalchemy import SQLAlchemy
 from werkzeug.security import generate_password_hash
-
-from datetime import datetime
-
-
-from typing import Optional
 
 db = SQLAlchemy()
 login_manager = LoginManager()
@@ -65,7 +62,6 @@ def ensure_admin_user():
         print(f"Created admin user: {admin_nick}")
     else:
         print("Admin user already exists.")
-
 
 
 def _pl_form(n: int, f1: str, f234: str, f_other: str) -> str:

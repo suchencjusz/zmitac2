@@ -1,6 +1,6 @@
 from crud import commit_or_flush
-from models.models import Match, GameMode
-from schemas.schemas import MatchCreate, MatchOut, GameModeOut
+from models.models import Match
+from schemas.schemas import MatchCreate, MatchOut
 
 
 def create_match(db, match: MatchCreate, commit=True):
@@ -31,6 +31,7 @@ def get_match_by_id(db, match_id: int) -> MatchOut | None:
         )
     return None
 
+
 def get_last_match(db) -> MatchOut | None:
     db_match = db.query(Match).order_by(Match.date.desc()).first()
 
@@ -44,6 +45,7 @@ def get_last_match(db) -> MatchOut | None:
             creator_id=db_match.creator_id,
         )
     return None
+
 
 def get_all_matches(db):
     return db.query(Match).all()

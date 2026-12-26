@@ -5,7 +5,7 @@ from crud.match_player import get_all_matches_with_nicknames
 from crud.player import get_all_players, get_player_by_id
 from decorators import judge_required
 from extensions import generate_elegant_datetime_ago, get_db
-from flask import Blueprint, flash, render_template, request, redirect
+from flask import Blueprint, flash, redirect, render_template, request
 from flask_login import current_user, login_required
 from flask_wtf.csrf import CSRFProtect
 from schemas.schemas import MatchCreateWithPlayersID
@@ -30,6 +30,7 @@ def all():
 # def game():
 #     return render_template("match/info.html")
 
+
 @match_bp.route("/<int:match_id>", methods=["GET"])
 def info(match_id):
     match_players, match_record = MatchService.get_match_details_by_id(get_db(), match_id)
@@ -51,21 +52,18 @@ def info(match_id):
             judge_player=judge_player,
         )
 
-
     return render_template(
         "match/info_solo.html",
         match=match_record,
         match_players=match_players,
         judge_player=judge_player,
     )
-    
 
 
 @match_bp.route("/add", methods=["GET", "POST"])
 @login_required
 @judge_required
 def add():
-
     def _create_match(
         date: datetime.datetime,
         is_ranked: bool,
@@ -128,10 +126,10 @@ def add():
             if teams:
                 if winner == "A":
                     _winners = [int(w) for w in players1]
-                    _losers = [int(l) for l in players2]
+                    _losers = [int(loser) for loser in players2]
                 else:
                     _winners = [int(w) for w in players2]
-                    _losers = [int(l) for l in players1]
+                    _losers = [int(loser) for loser in players1]
             else:
                 winner_id = int(winner)
 

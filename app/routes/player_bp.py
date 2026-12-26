@@ -1,5 +1,5 @@
 from crud.match_player import get_player_stats
-from crud.player import get_player_by_nick, get_all_players
+from crud.player import get_all_players, get_player_by_nick
 from extensions import db
 from flask import Blueprint, flash, redirect, render_template, url_for
 from flask_wtf.csrf import CSRFProtect
@@ -9,12 +9,13 @@ csrf = CSRFProtect()
 
 player_bp = Blueprint("player", __name__)
 
+
 @player_bp.route("/all", methods=["GET"])
 def all():
     players = get_all_players(db.session)
-    
+
     players.sort(key=lambda p: p.elo, reverse=True)
-    
+
     for player in players:
         player.elo = round(player.elo, 1)
 

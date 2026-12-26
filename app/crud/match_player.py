@@ -6,10 +6,8 @@ from schemas.schemas import (
     MatchWithPlayers,
     PlayerOut,
 )
-
+from sqlalchemy import and_, func, or_, select
 from sqlalchemy.orm import joinedload
-from sqlalchemy import func, and_, or_, select
-
 
 
 def create_match_player(db, match_player: MatchPlayerCreate, commit=True):
@@ -53,10 +51,9 @@ def create_match_player(db, match_player: MatchPlayerCreate, commit=True):
 #         for mp in db_match_players
 #     ]
 
+
 def get_match_players_by_match_id(db, match_id: int) -> list[MatchPlayerOut]:
-    db_match_players = (
-        db.query(MatchPlayer).filter(MatchPlayer.match_id == match_id).all()
-    )
+    db_match_players = db.query(MatchPlayer).filter(MatchPlayer.match_id == match_id).all()
     return [
         MatchPlayerOut(
             id=mp.id,
@@ -68,22 +65,18 @@ def get_match_players_by_match_id(db, match_id: int) -> list[MatchPlayerOut]:
         for mp in db_match_players
     ]
 
-def get_match_players_elo_changes_by_match_id(db, match_id: int) -> list[MatchPlayerOut] | None:
 
+def get_match_players_elo_changes_by_match_id(db, match_id: int) -> list[MatchPlayerOut] | None:
     # z racji z jakiegos pwoodu nie zapisduje elo_beofre i elo_after, sumuje zmieione elo :D
 
-    BASE_ELO = 1000.0
+    base_elo = 1000.0
 
     match_ref = db.query(Match.id, Match.date).filter(Match.id == match_id).one_or_none()
     if not match_ref:
         return None
     target_date, target_id = match_ref.date, match_ref.id
 
-    players_subq = (
-        db.query(MatchPlayer.player_id)
-        .filter(MatchPlayer.match_id == match_id)
-        .subquery()
-    )
+    players_subq = db.query(MatchPlayer.player_id).filter(MatchPlayer.match_id == match_id).subquery()
 
     hist = (
         db.query(
@@ -128,10 +121,8 @@ def get_match_players_elo_changes_by_match_id(db, match_id: int) -> list[MatchPl
 
     results: list[MatchPlayerOut] = []
     for match_id_, player_id, is_winner, elo_change, cum_delta, mp_id, player in rows:
-        elo_after = BASE_ELO + float(cum_delta or 0.0)
-        player_out = PlayerOut.model_validate(player).model_copy(
-            update={"elo": round(elo_after, 1)}
-        )
+        elo_after = base_elo + float(cum_delta or 0.0)
+        player_out = PlayerOut.model_validate(player).model_copy(update={"elo": round(elo_after, 1)})
         results.append(
             MatchPlayerOut(
                 match_id=match_id_,
@@ -143,6 +134,7 @@ def get_match_players_elo_changes_by_match_id(db, match_id: int) -> list[MatchPl
             )
         )
     return results
+
 
 # def get_match_players_elo_changes_by_match_id(db, match_id: int) -> list[MatchPlayerOut] | None:
 #     db_match_players = (
@@ -176,7 +168,6 @@ def get_match_players_elo_changes_by_match_id(db, match_id: int) -> list[MatchPl
 
 
 def get_all_matches_with_nicknames(db, since=None, limit=None) -> list[MatchWithPlayers]:
-
     # mankament nie spojosci nazw players->match_players (dupcyc to)
 
     query = (
@@ -209,7 +200,7 @@ def get_all_matches_with_nicknames(db, since=None, limit=None) -> list[MatchWith
             game_mode=match.game_mode,
             creator_id=match.creator_id,
             winners=[PlayerOut.model_validate(w) for w in winners],
-            losers=[PlayerOut.model_validate(l) for l in losers],
+            losers=[PlayerOut.model_validate(loser) for loser in losers],
         )
         result.append(match_data)
 

@@ -90,6 +90,7 @@ class MatchBase(BaseModel):
     game_mode_id: int
     creator_id: int
 
+
 class MatchCreate(MatchBase):
     creator_id: int
 
@@ -116,6 +117,7 @@ class MatchPlayerBase(BaseModel):
     is_winner: bool
     elo_change: float
 
+
 class MatchPlayerCreate(MatchPlayerBase):
     pass
 
@@ -125,6 +127,7 @@ class MatchPlayerOut(MatchPlayerBase):
     player: Optional[PlayerOut] = None
 
     model_config = ConfigDict(from_attributes=True)
+
 
 class MatchWithPlayers(MatchOut):
     winners: list[PlayerOut] = []
