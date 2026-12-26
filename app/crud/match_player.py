@@ -8,6 +8,7 @@ from schemas.schemas import (
 )
 from sqlalchemy import and_, func, or_, select
 from sqlalchemy.orm import joinedload
+from utils.chart import BASE_ELO
 
 
 def create_match_player(db, match_player: MatchPlayerCreate, commit=True):
@@ -255,6 +256,7 @@ def get_player_stats(db, player_id: int) -> dict:
     history = []
     opponents = {}  # nick -> [meczow, wygranych ze mna, przegranych ze mna]
     wins = 0
+    changes = []
 
     for match in matches:
         me = next(mp for mp in match.players if mp.player_id == player_id)
@@ -262,6 +264,7 @@ def get_player_stats(db, player_id: int) -> dict:
         theirs = [mp.player.nick for mp in match.players if mp.is_winner != me.is_winner]
 
         wins += me.is_winner
+        changes.append(me.elo_change)
         for nick in theirs:
             row = opponents.setdefault(nick, [0, 0, 0])
             row[0] += 1
@@ -276,6 +279,11 @@ def get_player_stats(db, player_id: int) -> dict:
                 "theirs": theirs,
             }
         )
+
+    # ELO po kazdym meczu, od najstarszego; sumowane bez zaokraglen (jak w get_match_players_elo_changes_by_match_id)
+    elo_series = [BASE_ELO]
+    for change in reversed(changes):
+        elo_series.append(elo_series[-1] + change)
 
     total = len(matches)
     by_games = sorted(opponents.items(), key=lambda o: -o[1][0])
@@ -292,4 +300,29 @@ def get_player_stats(db, player_id: int) -> dict:
         "nemesis": nemesis if nemesis and nemesis[1][2] else None,
         "victim": victim if victim and victim[1][1] else None,
         "history": history,
+        "elo_series": elo_series,
     }
+
+
+def get_players_summary(db) -> dict[int, dict]:
+    # jedno zapytanie dla wszystkich graczy: liczba meczow, wygrane i forma (5 ostatnich, od najstarszego)
+
+    rows = (
+        db.query(MatchPlayer.player_id, MatchPlayer.is_winner)
+        .join(Match, Match.id == MatchPlayer.match_id)
+        .order_by(Match.date.desc(), Match.id.desc())
+        .all()
+    )
+
+    summary = {}
+    for player_id, is_winner in rows:
+        row = summary.setdefault(player_id, {"total": 0, "wins": 0, "form": []})
+        row["total"] += 1
+        row["wins"] += is_winner
+        if len(row["form"]) < 5:
+            row["form"].insert(0, is_winner)
+
+    for row in summary.values():
+        row["win_ratio"] = round(100 * row["wins"] / row["total"], 1)
+
+    return summary

@@ -555,6 +555,10 @@ input, select, textarea {
     padding: 10px;
 }
 
+.stats-box + .stats-box {
+    margin-top: 20px;
+}
+
 .stats-box h3 {
     margin: 0;
 }
@@ -600,3 +604,109 @@ input, select, textarea {
 .nowrap {
     white-space: nowrap;
 }
+
+/* wykres elo */
+
+.elo-chart {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin: 10px auto;
+    font-size: 14px;
+}
+
+@media screen and (max-width: 600px) {
+    .elo-chart {
+        font-size: 22px;
+    }
+
+    /* na waskim ekranie co druga etykieta osi X, zeby daty sie nie zlewaly */
+    .elo-chart text.minor {
+        display: none;
+    }
+
+    .elo-chart .line {
+        stroke-width: 1.5;
+    }
+}
+
+.elo-chart .grid {
+    vector-effect: non-scaling-stroke;
+    stroke: #444;
+    stroke-width: 1;
+}
+
+.elo-chart .base {
+    vector-effect: non-scaling-stroke;
+    stroke: #ff00ff;
+    stroke-width: 1;
+    stroke-dasharray: 6 4;
+}
+
+.elo-chart .axis {
+    vector-effect: non-scaling-stroke;
+    stroke: #C0C0C0;
+    stroke-width: 1;
+}
+
+.elo-chart .line {
+    vector-effect: non-scaling-stroke;
+    fill: none;
+    stroke: #00FF00;
+    stroke-width: 2;
+    stroke-linejoin: miter;
+}
+
+.elo-chart .square {
+    fill: #FFFF00;
+}
+
+.elo-chart text {
+    fill: #FFFF00;
+    stroke: #000;
+    stroke-width: 4px;
+    paint-order: stroke;
+}
+
+.elo-chart .label-max {
+    fill: #00FF00;
+}
+
+.elo-chart .label-min {
+    fill: #FF0000;
+}
+
+.elo-chart .date {
+    fill: yellowgreen;
+}
+
+.elo-chart .caption {
+    fill: yellowgreen;
+}
+
+/* ranking */
+
+.form-letter {
+    font-weight: bold;
+    margin: 0 3px;
+}
+@media screen and (max-width: 600px) {
+    .ranking-table {
+        width: 100%;
+    }
+
+    .ranking-table td,
+    .ranking-table th {
+        font-size: 13px;
+        padding: 2px;
+    }
+
+    .ranking-table td.nick {
+        overflow-wrap: anywhere;
+    }
+
+    .form-letter {
+        margin: 0 1px;
+    }
+}
+

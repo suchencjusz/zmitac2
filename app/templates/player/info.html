@@ -4,6 +4,10 @@
 
 {% macro result(row) %}<span class="{{ 'win' if row.won else 'lose' }}">{{ "Wygrana" if row.won else "Przegrana" }} ({{ "%+.1f"|format(row.elo_change) }})</span>{% endmacro %}
 
+{% macro anchor(x, chart) %}{{ 'start' if x < 100 else ('end' if x > chart.right - 100 else 'middle') }}{% endmacro %}
+
+{% macro tick_anchor(x, chart) %}{{ 'end' if x > chart.right - 40 else 'middle' }}{% endmacro %}
+
 {% block content %}
 
 <h2>{{ player.nick }}</h2>
@@ -52,6 +56,40 @@
         {% endif %}
     </div>
 
+</div>
+
+<div class="stats-box">
+    <h3>Historia ELO</h3>
+
+    {% if chart %}
+    <svg class="elo-chart" viewBox="0 0 {{ chart.width }} {{ chart.height }}" role="img" aria-label="Wykres ELO gracza {{ player.nick }}">
+        {% for y, value in chart.grid_y %}
+        <line class="grid" x1="{{ chart.left }}" y1="{{ y }}" x2="{{ chart.right }}" y2="{{ y }}" />
+        <text x="{{ chart.left - 6 }}" y="{{ y + 5 }}" text-anchor="end">{{ value }}</text>
+        {% endfor %}
+        {% for x, match, day in chart.grid_x %}
+        <line class="grid" x1="{{ x }}" y1="{{ chart.top }}" x2="{{ x }}" y2="{{ chart.bottom }}" />
+        <text class="{{ 'minor' if loop.index0 is odd }}" x="{{ x }}" y="{{ chart.bottom + 18 }}" text-anchor="{{ tick_anchor(x, chart) }}">{{ match }}</text>
+        <text class="date{{ ' minor' if loop.index0 is odd }}" x="{{ x }}" y="{{ chart.bottom + 36 }}" text-anchor="{{ tick_anchor(x, chart) }}">{{ day }}</text>
+        {% endfor %}
+        <line class="axis" x1="{{ chart.left }}" y1="{{ chart.top }}" x2="{{ chart.left }}" y2="{{ chart.bottom }}" />
+        <line class="axis" x1="{{ chart.left }}" y1="{{ chart.bottom }}" x2="{{ chart.right }}" y2="{{ chart.bottom }}" />
+        <line class="base" x1="{{ chart.left }}" y1="{{ chart.base_y }}" x2="{{ chart.right }}" y2="{{ chart.base_y }}" />
+
+        <polyline class="line" points="{{ chart.line }}" />
+        {% if chart.squares %}
+        {% for x, y in chart.points %}
+        <rect class="square" x="{{ x - 3.5 }}" y="{{ y - 3.5 }}" width="7" height="7" />
+        {% endfor %}
+        {% endif %}
+
+        <text class="label-max" x="{{ chart.max.x }}" y="{{ chart.max.y - 9 }}" text-anchor="{{ anchor(chart.max.x, chart) }}">max {{ chart.max.value }}</text>
+        <text class="label-min" x="{{ chart.min.x }}" y="{{ chart.min.y + 20 }}" text-anchor="{{ anchor(chart.min.x, chart) }}">min {{ chart.min.value }}</text>
+        <text class="caption" x="{{ chart.right }}" y="{{ chart.height - 6 }}" text-anchor="end">kolejne mecze i ich daty</text>
+    </svg>
+    {% else %}
+    <p>Brak meczy</p>
+    {% endif %}
 </div>
 
 <div class="stats-box">
