@@ -6,11 +6,14 @@
     <h2>Ranking graczy ({{ players|length }})</h2>
 
     <div class="table-wrapper">
-        <table>
+        <table class="ranking-table">
             <tr>
                 <th>#</th>
                 <th>Nick</th>
                 <th>Elo</th>
+                <th>Mecze</th>
+                <th>Win ratio</th>
+                <th title="Ostatnie 5 meczy, najnowszy po prawej">Forma</th>
             </tr>
 
             {% for player in players %}
@@ -26,6 +29,13 @@
                 
                 <td class="elo">
                     {{ player.elo }}
+                </td>
+
+                {% set row = summary.get(player.id) %}
+                <td>{{ row.total if row else 0 }}</td>
+                <td>{{ row.win_ratio ~ '%' if row else '-' }}</td>
+                <td class="nowrap">
+                    {% if row %}{% for won in row.form %}<span class="form-letter {{ 'win' if won else 'lose' }}">{{ 'W' if won else 'P' }}</span>{% endfor %}{% endif %}
                 </td>
 
             </tr>
