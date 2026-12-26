@@ -166,13 +166,13 @@ def import_matches():
                 try:
                     team_a = ast.literal_eval(a_str)
                     team_b = ast.literal_eval(b_str)
-                except:
+                except Exception:
                     skipped_count += 1
                     continue
 
                 try:
                     match_date = datetime.datetime.strptime(date_str, "%Y-%m-%d %H:%M:%S")
-                except:
+                except ValueError:
                     match_date = datetime.datetime.now()
 
                 team_a_ids = []
@@ -186,7 +186,7 @@ def import_matches():
                             password=generate_password_hash(secrets.token_urlsafe(16)),
                             admin=False,
                             judge=False,
-                            elo=1000.0
+                            elo=1000.0,
                         )
                         player = create_player(db.session, player_data)
                     team_a_ids.append(player.id)
@@ -199,16 +199,16 @@ def import_matches():
                             password=generate_password_hash(secrets.token_urlsafe(16)),
                             admin=False,
                             judge=False,
-                            elo=1000.0
+                            elo=1000.0,
                         )
                         player = create_player(db.session, player_data)
                     team_b_ids.append(player.id)
 
                 winner = winner.lower().strip()
-                if winner == 'a':
+                if winner == "a":
                     winners_ids = team_a_ids
                     losers_ids = team_b_ids
-                elif winner == 'b':
+                elif winner == "b":
                     winners_ids = team_b_ids
                     losers_ids = team_a_ids
                 else:
@@ -222,7 +222,7 @@ def import_matches():
                     game_mode_id=game_mode.id,
                     creator_id=current_user.id,
                     players_ids_winners=winners_ids,
-                    players_ids_losers=losers_ids
+                    players_ids_losers=losers_ids,
                 )
 
                 try:
@@ -243,6 +243,7 @@ def import_matches():
 
     return render_template("admin/import_matches.html")
 
+
 @admin_bp.route("/export_matches")
 @login_required
 @admin_required
@@ -256,9 +257,7 @@ def export_matches():
     for match in matches:
         winners = [mp.player.nick for mp in match.players if mp.is_winner]
         losers = [mp.player.nick for mp in match.players if not mp.is_winner]
-        writer.writerow(
-            [match.id, winners, losers, "a", match.date.strftime("%Y-%m-%d %H:%M:%S"), len(winners) > 1]
-        )
+        writer.writerow([match.id, winners, losers, "a", match.date.strftime("%Y-%m-%d %H:%M:%S"), len(winners) > 1])
 
     return Response(
         output.getvalue(),

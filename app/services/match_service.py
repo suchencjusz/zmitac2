@@ -1,12 +1,11 @@
 from crud.match import create_match, get_match_by_id
 from crud.match_player import create_match_player, get_match_players_elo_changes_by_match_id
 from crud.player import get_player_by_id, update_player_elo
-from schemas.schemas import MatchCreate, MatchPlayerCreate, MatchWithPlayers, MatchPlayerOut, MatchOut
+from schemas.schemas import MatchCreate, MatchOut, MatchPlayerCreate, MatchPlayerOut
 from services.elo_service import EloService
 
 
 class MatchService:
-
     #
     # logika meczowa, transkacja sql
     #
@@ -16,21 +15,14 @@ class MatchService:
         match_players_details = get_match_players_elo_changes_by_match_id(db, match_id)
         match_record = get_match_by_id(db, match_id)
 
-
-        
         return match_players_details, match_record
-
 
     @staticmethod
     def process_match(db, match_data: MatchCreate):
         try:
             # 1. Walidacja - pobierz graczy
-            winners = [
-                get_player_by_id(db, pid) for pid in match_data.players_ids_winners
-            ]
-            losers = [
-                get_player_by_id(db, pid) for pid in match_data.players_ids_losers
-            ]
+            winners = [get_player_by_id(db, pid) for pid in match_data.players_ids_winners]
+            losers = [get_player_by_id(db, pid) for pid in match_data.players_ids_losers]
 
             if None in winners or None in losers:
                 raise ValueError("Jeden lub więcej graczy nie istnieje w bazie")

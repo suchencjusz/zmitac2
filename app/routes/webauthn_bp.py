@@ -1,4 +1,3 @@
-
 from crud.player import get_player_by_nick
 from extensions import db
 from flask import Blueprint, flash, make_response, redirect, render_template, request, session, url_for
