@@ -7,8 +7,8 @@ import secrets
 from crud.game_mode import create_game_mode, get_game_mode_by_name, get_game_modes, update_game_mode
 from crud.player import create_player, get_all_players, get_player_by_nick
 from decorators import admin_required
-from extensions import db
-from flask import Blueprint, Response, flash, redirect, render_template, request, url_for
+from extensions import db, init_db
+from flask import Blueprint, Response, current_app, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
 from flask_wtf.csrf import CSRFProtect
 from models.models import GameMode, Match, Player
@@ -277,6 +277,7 @@ def clear_db():
             for table in reversed(meta.sorted_tables):
                 db.session.execute(table.delete())
             db.session.commit()
+            init_db(current_app)  # z powrotem admin z env i domyslny tryb gry, inaczej nikt sie nie zaloguje
             flash("Baza danych została wyczyszczona pomyślnie.", "success")
         except Exception as e:
             db.session.rollback()
