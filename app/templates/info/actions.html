@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="actions-container">
+    <div id="action-item">
+        <h2>Autoryzacja</h2>
+        <ul>
+            <li><a href="{{ url_for('auth.change_password') }}">Zmień hasło</a></li>
+            <li><a href="{{ url_for('webauthn.actions') }}">Autoryzacaj WebAuthn</a></li></li>
+            <li><a href="{{ url_for('auth.logout') }}">Wyloguj</a></li>
+        </ul>
+    </div>
+
+    
+    {% if current_user.admin %}
+    <div id="action-item">
+        <h2>Admin</h2>
+        <ul>
+            <li><a href="{{ url_for('admin.change_someone_password') }}">Zmień czyjeś hasło</a></li>
+            <li><a href="{{ url_for('admin.change_someone_permissions') }}">Zmień czyjeś permisje</a></li>
+            <li><a href="{{ url_for('admin.add_gamemode') }}">Dodaj tryb gry</a></li>
+            <li><a href="{{ url_for('admin.import_matches') }}">Importuj mecze z ZMiTAC <sup>1</sup></a></li>
+            <li><a href="{{ url_for('admin.export_matches') }}">Eksportuj mecze do CSV</a></li>
+            <li><a href="{{ url_for('admin.clear_db') }}">Wyczyść bazę danych</a></li>
+            <!-- zmień czyjś nick -->
+        </ul>
+    </div>
+    {% endif %}
+
+    {% if current_user.judge %}
+    <div id="action-item">
+        <h2>Sędzia</h2>
+        <ul>
+            <li><a href="{{ url_for('match.add') }}">Dodaj mecz</a></li>
+            <li><a href="{{ url_for('judge.new_player') }}">Dodaj gracza</a></li>
+        </ul>
+    </div>
+    {% endif %}
+
+{% endblock %}
+

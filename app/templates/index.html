@@ -1,57 +1,73 @@
 {% extends "base.html" %}
-{% from 'macros.html' import matches_table %}
 
 {% block content %}
-<h1>Strona główna</h1>
 
-<br>
+<h2 class="anim-text-color-one">Witaj na ZMiTAC2!</h2>
 
-ZMiTAC 2 jest przepisywany!
-<br>
-w planach są fajerwerki:
+ostatni update: <u>19.10.2025</u>
 
-<ul>
-    <li>punkciki (system elo)</li>
-    <li>sedziowie</li>
-    <li>regulamin</li>
-    <li>przekaski i napoje (we wlasnym zakresie)</li>
-    <li>frontend zostaje taki jaki jest (jest zajebisty)</li>
-</ul>
-
-<h2><a href="https://github.com/suchencjusz/zmitac2/tree/turbo">zmitac 2.5</a>
-</h2>
-
-<br>
-
-{% if matches_today|length > 0 %}
-
-<div style="text-align: center; margin: 0 auto; width: 50%;">
-
-    Dzisiaj zostało rozegranych {{ matches_today|length }} meczy!
-
-    <br>
-
-    Najwięcej meczy wygrał <a href="{{ url_for('player', nickname=winner_today.nickname) }}"
-        style="margin: 0;"><strong>{{ winner_today.nickname }}</strong></a> ({{ winner_today.wins }})!
-    <br>
-    Najwięcej meczy zagrał <a href="{{ url_for('player', nickname=most_active_today.nickname) }}"
-        style="margin: 0;"><strong>{{ most_active_today.nickname }}</strong></a> ({{ most_active_today.matches }})!
-
-    <br>
-
+<div id="home-basic-info">
+    <div class="home-basic-info-item">
+        <span class="info-label">Ostatni mecz:</span>
+        <span class="info-value"><u>{{ last_match_str }}</u></span>
+    </div>
+    
+    <div class="home-basic-info-item">
+        <span class="info-label">Meczy dzisiaj:</span>
+        <span class="info-value"><u>{{ matches_today_count }}</u></span>
+    </div>
 </div>
 
-{% endif %}
-
-<h2>5 ostatnich meczy z dzisiaj </h2>
-
-{% if matches_today|length == 0 %}
-<p>Brak meczy dzisiaj :c</p>
+{% if matches_today %}
+<div class="table-wrapper">
+    <table>
+        <tr>
+            <th>Zwycięzcy</th>
+            <th>Przegrani</th>
+        </tr>
+        {% for match in matches_today %}
+        <tr class="{% if match.is_ranked %}match-ranked{% else %}match-friendly{% endif %}">
+            <td>
+                {% for player in match.winners %}
+                    <a href="{{ url_for('player.info', player_nick=player.nick) }}">{{ player.nick }}</a>{% if not loop.last %}, {% endif %}
+                {% endfor %}
+            </td>
+            <td>
+                {% for player in match.losers %}
+                    <a href="{{ url_for('player.info', player_nick=player.nick) }}">{{ player.nick }}</a>{% if not loop.last %}, {% endif %}
+                {% endfor %}
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
 {% else %}
-{{ matches_table(matches_today, limit=5) }}
+<p>Brak meczy dzisiaj :c</p>
 {% endif %}
 
-<!-- {% from 'footer.html' import footer %}
-{{ footer() }}
+<div id="home-grid">
+    <div class="grid-item info">
+        <span class="info-label">Top Gracz</span>
+        <span class="info-value">
+            {% if top_player %}<a href="{{ url_for('player.info', player_nick=top_player.nick) }}">{{ top_player.nick }}</a> (ELO: {{ top_player.elo|round(1) }}){% else %}-{% endif %}
+        </span>
+    </div>
 
-{% endblock %} -->
+    <div class="grid-item">
+        <span class="info-label">Liczba Sędziów</span>
+        <span class="info-value">{{ judges_count }}</span>
+    </div>
+
+    <div class="grid-item">
+        <span class="info-label">Liczba Graczy</span>
+        <span class="info-value">{{ players_count }}</span>
+    </div>
+
+    <div class="grid-item">
+        <span class="info-label">Liczba Meczy</span>
+        <span class="info-value">{{ matches_count }}</span>
+    </div>
+</div>
+
+
+{% endblock %}

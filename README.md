@@ -1,12 +1,35 @@
 # ZMiTAC 2
 
-# project is being rewritten (branch: turbo)
-https://github.com/suchencjusz/zmitac2/tree/turbo
+### todo:
+- judges
+- players mgmt
+- rules
+- player streak
+- player matches today (count)
+- better ranking (elo maybe?)
+- additional info about match
 
-ZMiTAC 2 is a simple application written in one (two) evenings, used to track pool games in DS. BABILON!!!
+### db:
+- matches
+  - winner(s)
+  - losser(s)
+  - billard gamemode
 
-![ZMiTAC 2](https://raw.githubusercontent.com/suchencjusz/zmitac2/refs/heads/main/zmitac2.gif)
-![kasia](https://raw.githubusercontent.com/suchencjusz/zmitac2/refs/heads/main/kasia-bilardzistka.gif)
+- player
+  - points
+  - judge
+  - admin
+  - password
+  - description
+  - achivements
+
+### in future:
+- api?
+- notifactions (about new matches)
+- bot for fandom dziekana (at least info about matches)
+
+![1](https://raw.githubusercontent.com/suchencjusz/zmitac2/refs/heads/turbo/1.png)
+![2](https://raw.githubusercontent.com/suchencjusz/zmitac2/refs/heads/turbo/2.png)
 
 # Ussage
 
@@ -14,21 +37,36 @@ ZMiTAC 2 is a simple application written in one (two) evenings, used to track po
 
 ```
 services:
-  web:
-    image: suchencjusz/zmitac2:main
-    ports:
-      - "5000:5000"
+  db:
+    image: postgres:16-alpine
     environment:
-      - MONGO_URI=mongodb+srv://
-      - ADMIN_PASSWORD=dupa1234
-    #volumes:
-    # - ./custom.css:/app/app/static/styles.css
+      - POSTGRES_USER=zmitac
+      - POSTGRES_PASSWORD=zmitac_password
+      - POSTGRES_DB=zmitac
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  web:
+    image: suchencjusz/zmitac2:turbo
+    ports:
+      - "5001:5001"
+    environment:
+      - DATABASE_URL=postgresql://zmitac:zmitac_password@db:5432/zmitac
+      - SECRET_KEY=change_me
+      - ADMIN_NICK=admin
+      - ADMIN_PASSWORD=change_me_too
+    depends_on:
+      - db
     restart: unless-stopped
 
   cloudflared:
     image: cloudflare/cloudflared
     command: tunnel --token ${TOKEN}
     restart: unless-stopped
+
+volumes:
+  postgres_data:
 ```
 
 ### development
@@ -49,5 +87,11 @@ Linux
 Windows
 ```.\venv\Scripts\activate```
 
+# .env
 
-
+```
+DEBUG=True
+PYTHONPATH=app
+SECRET_KEY=
+ADMIN_PASSWORD=
+```

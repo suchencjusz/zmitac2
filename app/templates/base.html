@@ -1,93 +1,96 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pl">
 
 <head>
-  <meta charset="UTF-8">
-  <meta http-equiv="X-UA-Compatible" content="IE=edge">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no">
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no">
+  
+    <!-- Basic Meta -->
+    <title>ZMiTAC² - System do zarządzania meczami bilardowymi</title>
+    <meta name="description" content="Nowoczesny system do zarządzania meczami bilardowymi">
+    <meta name="keywords" content="bilard, pool, mecze, turniej, DS Babilon, ZMiTAC, kranus.pro, kranus">
+    <meta name="author" content="suchencjusz">
+    <meta name="robots" content="index.index">
+    <meta name="language" content="pl">
+  
+    <!-- Favicon -->
+    <link rel="icon" type="image/gif" href="{{ url_for('static', filename='icon.png') }}">
+    <link rel="apple-touch-icon" href="{{ url_for('static', filename='icon.png') }}">
+  
+    <!-- Theme Color -->
+    <meta name="theme-color" content="#4CAF50">
+    <meta name="msapplication-navbutton-color" content="#4CAF50">
+    <meta name="apple-mobile-web-app-status-bar-style" content="#4CAF50">
+  
+    <!-- OpenGraph -->
+    <meta property="og:title" content="ZMiTAC² - Bilard">
+    <meta property="og:description" content="Nowoczesny system do zarządzania meczami bilardowymi">
+    <meta property="og:image" content="{{ url_for('static', filename='logo.gif') }}">
+    <meta property="og:url" content="{{ url_for('index.index') }}">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="pl_PL">
+  
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
 
-  <!-- Basic Meta -->
-  <title>ZMiTAC 2 - System do zarządzania meczami bilardowymi</title>
-  <meta name="description" content="Nowoczesny system do zarządzania meczami bilardowymi">
-  <meta name="keywords" content="bilard, pool, mecze, turniej, DS Babilon, ZMiTAC, kranus.pro, kranus">
-  <meta name="author" content="suchencjusz">
-  <meta name="robots" content="index">
-  <meta name="language" content="pl">
+    <!-- JS -->
+    <script src="https://unpkg.com/htmx.org@2.0.4"></script>
+    <script src="https://unpkg.com/@simplewebauthn/browser/dist/bundle/index.umd.min.js"></script>
+    <script>
+    const { startRegistration, startAuthentication } = SimpleWebAuthnBrowser;
+    </script>
 
-  <!-- Favicon -->
-  <link rel="icon" type="image/gif" href="{{ url_for('static', filename='icon.png') }}">
-  <link rel="apple-touch-icon" href="{{ url_for('static', filename='icon.png') }}">
-
-  <!-- Theme Color -->
-  <meta name="theme-color" content="#4CAF50">
-  <meta name="msapplication-navbutton-color" content="#4CAF50">
-  <meta name="apple-mobile-web-app-status-bar-style" content="#4CAF50">
-
-  <!-- OpenGraph -->
-  <meta property="og:title" content="ZMiTAC 2 - Bilard">
-  <meta property="og:description" content="Nowoczesny system do zarządzania meczami bilardowymi">
-  <meta property="og:image" content="{{ url_for('static', filename='logo.gif') }}">
-  <meta property="og:url" content="{{ url_for('index') }}">
-  <meta property="og:type" content="website">
-  <meta property="og:locale" content="pl_PL">
-
-  <!-- Stylesheet -->
-  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='custom.css') }}">
-  <title>ZMiTAC 2</title>
+    <title>ZMiTAC 2</title>
 </head>
-
+  
 <body>
-  <div class="zmitac">
-    <nav>
-      <!-- <a href="{{ url_for('index') }}"> -->
+    <div class="container">
 
-      <div class="logo-container">
-        <img src="{{ url_for('static', filename='logo.gif') }}" alt="logo" class="logo">
-        <div class="logo-text">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="flash-container">
+            {% for category, message in messages %}
+                <div class="flash flash-{{ category }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+            </div>
+        {% endif %}
+        {% endwith %}
 
-          <h1 class="title">ZMiTAC 2</h1>
-          <h2 class="subtitle">Bilard Babiloński! <img src="https://emots.yetihehe.com/1/kotek.gif" alt="kotek"
-              class="kotek" width="45" height="20"></h2>
-
+        <div id="welcome-section">
+            <h1>
+                <img src="{{ url_for('static', filename='piwo.gif') }}" alt="piwo" class="piwo"> 
+                ZMiTAC<sup>2</sup>
+                <img src="{{ url_for('static', filename='kotek.gif') }}" alt="kotek" class="kotek"> </h1>
         </div>
-      </div>
 
-      <br>
+        <div id="menu">
+            <a href="{{ url_for('index.index') }}">Home</a>
+            <a href="{{ url_for('info.rules') }}">Zasady</a>
+            <a href="{{ url_for('match.all') }}">Mecze</a>
+            <a href="{{ url_for('player.all') }}">Ranking</a>
+            <a href="{{ url_for('info.about') }}">Info</a>
 
-      <!-- </a> -->
-    </nav>
+            {% if current_user.is_authenticated %}
+                <a href="{{ url_for('info.actions') }}" style="margin-left: 20px">Akcje</a>
+                <a href="{{ url_for('auth.logout') }}">Wyloguj</a>
+            {% else %}
+                <a href="{{ url_for('auth.login') }}" style="margin-left: 20px">Login</a>
+            {% endif %}
+        </div>
 
-    <nav>
-      <a href="{{ url_for('index') }}">Strona główna</a>
-      <a href="{{ url_for('matches') }}">Wszystkie mecze</a>
-      <a href="{{ url_for('ranking') }}">Ranking graczy</a>
-      <a href="{{ url_for('players') }}">Wszyscy gracze</a>
-      <a href="{{ url_for('info') }}">Info</a>
+        <div id="content">
+        {% block content %}{% endblock %}
+        </div>
 
-      {% if session.get('logged_in') %}
-      <a href="{{ url_for('add_player_route') }}">Dodaj gracza</a>
-      <a href="{{ url_for('add_match_route') }}">Dodaj mecz</a>
-      <a href="{{ url_for('logout') }}">Wyloguj</a>
-      {% else %}
-      <a href="{{ url_for('login') }}">Login</a>
-      {% endif %}
-    </nav>
+        <div id="footer">
+            <p>2025 - Niech żyje ZMiTAC²</p>
+        </div>
 
-    {% with messages = get_flashed_messages(with_categories=true) %}
-    {% if messages %}
-    <ul>
-      {% for category, message in messages %}
-      <li style="color:red;">{{ message }}</li>
-      {% endfor %}
-    </ul>
-    {% endif %}
-    {% endwith %}
-
-    <div>
-      {% block content %}{% endblock %}
     </div>
-  </div>
-</body>
 
+
+</body>
 </html>

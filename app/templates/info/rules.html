@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h2>Zasady gry w ósemkę (8-ball)</h2>
+
+<h3>Faule - sytuacje, w których gracz traci kolejkę:</h3>
+
+<div class="table-wrapper">
+    <table>
+        <tr>
+            <th>#</th>
+            <th>Zawodnik...</th>
+            <th>Kara</th>
+        </tr>
+        <tr>
+            <td>1</td>
+            <td><b>nie trafi</b> bilą białą w żadną bilę kolorową</td>
+            <td>traci kolejkę</td>
+        </tr>
+        <tr>
+            <td>2</td>
+            <td><b>wbije bilę białą</b></td>
+            <td>traci kolejkę</td>
+        </tr>
+        <tr>
+            <td>4</td>
+            <td>trafi jako pierwszą <b>bilę przeciwnika</b> lub <b>bilę nr 8</b> w sytuacji, gdy na stole wciąż znajdują się bile należące do jego grupy</td>
+            <td>traci kolejkę</td>
+        </tr>
+        <tr>
+            <td>5</td>
+            <td>wbije poza rozbiciem <b>bilę nr 8</b> przed wbiciem wszystkich pozostałych bil ze swojej grupy</td>
+            <td class="anim-text-color-one">NATYCHMIASTOWA PRZEGRANA</td>
+        </tr>
+        <tr>
+            <td>6</td>
+            <td>wbije <b>bilę nr 8</b> do innej łuzy, niż zadeklarowana</td>
+            <td class="anim-text-color-one">NATYCHMIASTOWA PRZEGRANA</td>
+        </tr>
+        <tr>
+            <td>7</td>
+            <td>wybije którąkolwiek z bil <b>poza stół</b></td>
+            <td>traci kolejkę</td>
+        </tr>
+        <tr>
+            <td>8</td>
+            <td>dotknie <b>ręką, kijem lub częścią odzieży</b> jakiejkolwiek bili na stole<br>
+                <i>(z wyjątkiem prawidłowego zagrania bili białej kapką kija i białej bili „w ręce")</i></td>
+            <td>traci kolejkę</td>
+        </tr>
+    </table>
+</div>
+
+<h3>Inne mniej lub bardziej oczywiste zjawiska na stole bilardowym:</h3>
+
+<div class="table-wrapper">
+    <table>
+        <tr>
+            <td>1</td>
+            <td>nw wsm xd</td>
+        </tr>
+        <tr>
+            <td>2</td>
+            <td>nw wsm xd</td>
+        </tr>
+        <tr>
+            <td>3</td>
+            <td>nw wsm xd</td>
+        </tr>
+    </table>
+</div>
+
+<p>Więcej o grze: <a href="https://pl.wikipedia.org/wiki/%C3%93semka_(bilard)" target="_blank">Wikipedia - Ósemka (bilard)</a></p>
+
+{% endblock %}
