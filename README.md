@@ -28,8 +28,8 @@
 - notifactions (about new matches)
 - bot for fandom dziekana (at least info about matches)
 
-![1](https://raw.githubusercontent.com/suchencjusz/zmitac2/refs/heads/turbo/1.png)
-![2](https://raw.githubusercontent.com/suchencjusz/zmitac2/refs/heads/turbo/2.png)
+![1](https://raw.githubusercontent.com/suchencjusz/zmitac2/refs/heads/main/1.png)
+![2](https://raw.githubusercontent.com/suchencjusz/zmitac2/refs/heads/main/2.png)
 
 # Ussage
 
@@ -48,7 +48,7 @@ services:
     restart: unless-stopped
 
   web:
-    image: suchencjusz/zmitac2:turbo
+    image: suchencjusz/zmitac2:main
     ports:
       - "5001:5001"
     environment:
@@ -78,7 +78,7 @@ python3 -m venv venv
 
 # activate venv
 
-pip install -r requirements.txt
+pip install -r requirements-dev.txt
 ```
 
 Linux
