@@ -7,19 +7,14 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /code
 
-RUN apt-get update && \
-    apt-get install -y --no-install-recommends \
-    gcc \
-    libpq-dev \
-    && rm -rf /var/lib/apt/lists/*
-
 COPY requirements.txt /code/
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY . /code/
+COPY app/ /code/app/
 
 EXPOSE 5001
 
 WORKDIR /code/app
 
-CMD ["python", "-u", "run.py"]
+# jeden worker: REGISTRATION_CHALLENGES (WebAuthn) i limit prob logowania sa trzymane w pamieci procesu
+CMD ["gunicorn", "--bind", "0.0.0.0:5001", "--workers", "1", "--threads", "4", "--access-logfile", "-", "main:app"]
