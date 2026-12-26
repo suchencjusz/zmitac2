@@ -41,6 +41,8 @@
     const { startRegistration, startAuthentication } = SimpleWebAuthnBrowser;
     </script>
 
+    {% if snow %}<script src="{{ url_for('static', filename='snow.js') }}" defer></script>{% endif %}
+
     <title>ZMiTAC 2</title>
 </head>
   

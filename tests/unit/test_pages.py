@@ -41,3 +41,15 @@ def test_clear_db_keeps_admin_and_default_game_mode(app, test_client):
     with app.app_context():
         assert Player.query.filter_by(nick="admin").first() is not None
         assert GameMode.query.filter_by(name="8-ball").first() is not None
+
+
+def test_snow_season_dates():
+    from datetime import datetime
+
+    from main import is_snow_season
+
+    assert not is_snow_season(datetime(2026, 12, 5, 23, 59))
+    assert is_snow_season(datetime(2026, 12, 6))
+    assert is_snow_season(datetime(2026, 12, 31, 23, 59))
+    assert not is_snow_season(datetime(2027, 1, 1))
+    assert not is_snow_season(datetime(2026, 6, 6))
