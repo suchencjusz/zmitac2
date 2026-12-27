@@ -58,6 +58,18 @@ ul, ol, li {
     padding: 0;
     list-style: none;
 }
+
+.bullet-list {
+    width: fit-content;
+    margin: 0 auto;
+    padding-left: 20px;
+    text-align: left;
+}
+
+.bullet-list li {
+    list-style: disc;
+}
+
 /*              */
 /*  animations  */
 /*              */
