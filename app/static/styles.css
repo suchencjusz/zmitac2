@@ -392,12 +392,20 @@ select[multiple] option:checked {
 /* matches all */
 
 .match-filters {
+    margin: 15px 0;
+}
+
+.match-filters form {
     display: flex;
     flex-wrap: wrap;
     align-items: end;
     justify-content: center;
     gap: 10px;
-    margin: 15px 0;
+    margin-top: 15px;
+}
+
+.match-filters summary {
+    display: inline-block;
 }
 
 .match-filters select {
@@ -519,7 +527,7 @@ a.clear-a {
 
 /* basic buttons */
 
-button, input[type="submit"] {
+button, input[type="submit"], .match-filters summary {
     background: linear-gradient(to bottom, #FF00FF, #800080);
     color: #FFFFFF;
     border: 3px outset #FF00FF;
@@ -528,7 +536,7 @@ button, input[type="submit"] {
     cursor: pointer;
 }
 
-button:hover, input[type="submit"]:hover {
+button:hover, input[type="submit"]:hover, .match-filters summary:hover {
     background: linear-gradient(to bottom, #800080, #FF00FF);
 }
 

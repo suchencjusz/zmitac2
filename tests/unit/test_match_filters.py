@@ -65,3 +65,8 @@ def test_stats_link_to_filtered_matches(test_client, matches):
     assert "/match/all?month=3" in page
     assert "/match/all?day=0&amp;hour=18" in page
     assert "/match/all?day=0&amp;hour=17" not in page  # puste pole nie jest linkiem
+
+
+def test_filters_are_hidden_until_used(test_client, matches):
+    assert '<details class="match-filters">' in test_client.get("/match/all").get_data(as_text=True)
+    assert '<details class="match-filters" open>' in test_client.get("/match/all?month=3").get_data(as_text=True)

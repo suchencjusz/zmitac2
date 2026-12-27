@@ -5,20 +5,23 @@
 <div id="stats-matches-short">
     <h2>{{ "Znalezione mecze" if filters else "Wszystkie mecze" }} ({{ matches|length }})</h2>
 
-    <form method="GET" class="match-filters">
-        {% for name, label, options in selects %}
-        <label>{{ label }}
-            <select name="{{ name }}">
-                <option value="">-</option>
-                {% for value, text in options %}
-                <option value="{{ value }}"{% if filters.get(name) == value %} selected{% endif %}>{{ text }}</option>
-                {% endfor %}
-            </select>
-        </label>
-        {% endfor %}
-        <button type="submit">Filtruj</button>
-        {% if filters %}<a href="{{ url_for('match.all') }}">Wyczyść</a>{% endif %}
-    </form>
+    <details class="match-filters"{% if filters %} open{% endif %}>
+        <summary>Filtry</summary>
+        <form method="GET">
+            {% for name, label, options in selects %}
+            <label>{{ label }}
+                <select name="{{ name }}">
+                    <option value="">-</option>
+                    {% for value, text in options %}
+                    <option value="{{ value }}"{% if filters.get(name) == value %} selected{% endif %}>{{ text }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            {% endfor %}
+            <button type="submit">Filtruj</button>
+            {% if filters %}<a href="{{ url_for('match.all') }}">Wyczyść</a>{% endif %}
+        </form>
+    </details>
 
     {% if last_match_str and not filters %}Ostatni mecz: {{ last_match_str }}.{% endif %}
 
