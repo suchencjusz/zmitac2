@@ -10,7 +10,10 @@
 
 {% block content %}
 
-<h2>{{ player.nick }}</h2>
+<h2>{{ player.nick }}
+    {% if player.judge %}<span title="Sędzia">⚖</span>{% endif %}
+    {% if player.admin %}<span title="Admin">👑</span>{% endif %}
+</h2>
 
 <div class="player-grid">
 

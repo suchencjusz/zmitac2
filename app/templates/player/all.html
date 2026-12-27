@@ -13,7 +13,7 @@
                 <th>Elo</th>
                 <th>Mecze</th>
                 <th>Win ratio</th>
-                <th title="Ostatnie 5 meczy, najnowszy po prawej">Forma</th>
+                <th class="form-col" title="Ostatnie 5 meczy, najnowszy po prawej">Forma</th>
             </tr>
 
             {% for player in players %}
@@ -34,7 +34,7 @@
                 {% set row = summary.get(player.id) %}
                 <td>{{ row.total if row else 0 }}</td>
                 <td>{{ row.win_ratio ~ '%' if row else '-' }}</td>
-                <td class="nowrap">
+                <td class="nowrap form-col">
                     {% if row %}{% for won in row.form %}<span class="form-letter {{ 'win' if won else 'lose' }}">{{ 'W' if won else 'P' }}</span>{% endfor %}{% endif %}
                 </td>
 

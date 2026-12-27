@@ -37,6 +37,8 @@ body {
 #menu {
     margin-top: 10px;
     margin-bottom: 10px;
+    padding-bottom: 10px;
+    border-bottom: 2px ridge #9e004f;
 }
 
 ul, ol, li {
@@ -707,6 +709,10 @@ input, select, textarea {
 
     .form-letter {
         margin: 0 1px;
+    }
+
+    .ranking-table .form-col {
+        display: none;
     }
 }
 
