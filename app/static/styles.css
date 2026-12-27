@@ -747,6 +747,73 @@ input, select, textarea {
     fill: yellowgreen;
 }
 
+/* strona statystyk, reszta stylu wspolna z .elo-chart */
+
+.stats-chart {
+    max-width: 560px;
+}
+
+.relations-chart {
+    max-width: 700px;
+}
+
+@media screen and (min-width: 601px) {
+    .heatmap-chart {
+        font-size: 18px;
+    }
+}
+
+.level-0 { fill: #1a1a1a; background-color: #1a1a1a; }
+.level-1 { fill: #4b0055; background-color: #4b0055; }
+.level-2 { fill: #9e004f; background-color: #9e004f; }
+.level-3 { fill: #ff0085; background-color: #ff0085; }
+.level-4 { fill: #ff8c00; background-color: #ff8c00; }
+.level-5 { fill: #FFFF00; background-color: #FFFF00; }
+
+.heatmap-legend i {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    margin: 0 2px;
+    vertical-align: middle;
+}
+
+.stats-chart .bar {
+    fill: #ff0085;
+}
+
+.relation line {
+    stroke: #ff0085;
+    stroke-opacity: 0.45;
+}
+
+.relation text,
+.picked .relation {
+    display: none;
+}
+
+.picked .relation.active,
+.picked .relation.active text {
+    display: inline;
+}
+
+.picked .relation.active line {
+    stroke-opacity: 1;
+}
+
+.node {
+    cursor: pointer;
+}
+
+.stats-chart .node text {
+    fill: #00FF00;
+    font-weight: bold;
+}
+
+.picked .node:not(.active) {
+    opacity: 0.25;
+}
+
 /* ranking */
 
 .form-letter {

@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h2>Statystyki</h2>
+
+{% if total %}
+
+<p>Kliknij kwadracik, miesiąc albo liczbę meczy pary, żeby zobaczyć te mecze.</p>
+
+<div class="stats-box">
+    <h3>Kiedy gramy</h3>
+
+    <svg class="elo-chart stats-chart heatmap-chart" viewBox="0 0 {{ heatmap.width }} {{ heatmap.height }}" role="img" aria-label="Heatmapa meczy według dnia tygodnia i godziny">
+        {% for x, hour in heatmap.hours %}
+        <text class="{{ 'minor' if loop.index0 is odd }}" x="{{ x }}" y="16" text-anchor="middle">{{ hour }}</text>
+        {% endfor %}
+        {% for y, day in heatmap.days %}
+        <text x="28" y="{{ y + 5 }}" text-anchor="end">{{ day }}</text>
+        {% endfor %}
+        {% for cell in heatmap.cells %}
+        {% if cell.count %}
+        <a href="{{ url_for('match.all', day=cell.weekday, hour=cell.hour) }}"><rect class="level-{{ cell.level }}" x="{{ cell.x }}" y="{{ cell.y }}" width="{{ heatmap.cell }}" height="{{ heatmap.cell }}"><title>{{ cell.day }} {{ cell.hour }}:00 - {{ cell.count }} meczy</title></rect></a>
+        {% else %}
+        <rect class="level-{{ cell.level }}" x="{{ cell.x }}" y="{{ cell.y }}" width="{{ heatmap.cell }}" height="{{ heatmap.cell }}"><title>{{ cell.day }} {{ cell.hour }}:00 - {{ cell.count }} meczy</title></rect>
+        {% endif %}
+        {% endfor %}
+    </svg>
+
+    <p class="heatmap-legend">mniej {% for level in range(6) %}<i class="level-{{ level }}"></i>{% endfor %} więcej</p>
+</div>
+
+<div class="stats-box">
+    <h3>Mecze w miesiącach</h3>
+
+    <svg class="elo-chart stats-chart" viewBox="0 0 {{ months.width }} {{ months.height }}" role="img" aria-label="Liczba meczy w miesiącach">
+        {% for bar in months.bars %}
+        <a href="{{ url_for('match.all', month=loop.index) }}">
+        <rect class="bar" x="{{ bar.x - months.bar_width / 2 }}" y="{{ bar.y }}" width="{{ months.bar_width }}" height="{{ bar.height }}" />
+        <text x="{{ bar.x }}" y="{{ bar.y - 6 }}" text-anchor="middle">{{ bar.count }}</text>
+        <text class="date" x="{{ bar.x }}" y="{{ months.bottom + 22 }}" text-anchor="middle">{{ bar.label }}</text>
+        </a>
+        {% endfor %}
+        <line class="axis" x1="0" y1="{{ months.bottom }}" x2="{{ months.width }}" y2="{{ months.bottom }}" />
+    </svg>
+</div>
+
+<div class="stats-box">
+    <h3>Kto z kim gra</h3>
+
+    {% if relations %}
+    <p>Pary, które zagrały przeciwko sobie co najmniej 5 meczy. Kliknij gracza, żeby zobaczyć jego rywali.</p>
+
+    <svg id="relations" class="elo-chart stats-chart relations-chart" viewBox="0 0 {{ relations.width }} {{ relations.height }}" role="img" aria-label="Graf graczy, którzy grali przeciwko sobie">
+        {% for line in relations.lines %}
+        <g class="relation" data-a="{{ line.a.nick }}" data-b="{{ line.b.nick }}">
+            <line x1="{{ line.a.x }}" y1="{{ line.a.y }}" x2="{{ line.b.x }}" y2="{{ line.b.y }}" stroke-width="{{ line.stroke }}" />
+            <text x="{{ (line.a.x + line.b.x) / 2 }}" y="{{ (line.a.y + line.b.y) / 2 + 5 }}" text-anchor="middle">{{ line.count }}</text>
+        </g>
+        {% endfor %}
+        {% for node in relations.nodes %}
+        <g class="node" data-nick="{{ node.nick }}">
+            <rect class="square" x="{{ node.x - node.size / 2 }}" y="{{ node.y - node.size / 2 }}" width="{{ node.size }}" height="{{ node.size }}" />
+            <text x="{{ node.x }}" y="{{ node.y - node.size / 2 - 5 }}" text-anchor="middle">{{ node.nick|truncate(14, true, '…', 0) }}<title>{{ node.nick }}</title></text>
+        </g>
+        {% endfor %}
+    </svg>
+
+    <h3 id="rivals-title">Najczęstsze pary</h3>
+    <p id="picked-matches" hidden><a href="{{ url_for('match.all') }}">Wszystkie mecze tego gracza</a></p>
+    <div id="rivals">
+        {% for a, b, count in rivals %}
+        <p class="leader" data-a="{{ a }}" data-b="{{ b }}"{% if loop.index > 10 %} style="display: none"{% endif %}><b><a href="{{ url_for('player.info', player_nick=a) }}">{{ a }}</a> vs <a href="{{ url_for('player.info', player_nick=b) }}">{{ b }}</a></b><i></i><span><a href="{{ url_for('match.all', player=a, rival=b) }}">{{ count }} meczy</a></span></p>
+        {% endfor %}
+    </div>
+
+    <script>
+        const graph = document.querySelector('#relations');
+        let picked = null;
+
+        graph.addEventListener('click', event => {
+            const nick = event.target.closest('.node')?.dataset.nick;
+            // drugie klikniecie albo klikniecie w tlo wraca do calego grafu
+            picked = nick === picked ? null : nick ?? null;
+
+            const isPicked = el => el.dataset.a === picked || el.dataset.b === picked;
+            const visible = new Set([picked]);
+
+            graph.classList.toggle('picked', picked !== null);
+            graph.querySelectorAll('.relation').forEach(el => {
+                el.classList.toggle('active', isPicked(el));
+                if (isPicked(el)) visible.add(el.dataset.a).add(el.dataset.b);
+            });
+            graph.querySelectorAll('.node').forEach(el => el.classList.toggle('active', visible.has(el.dataset.nick)));
+
+            document.querySelector('#rivals-title').textContent = picked ? `Rywale: ${picked}` : 'Najczęstsze pary';
+            document.querySelector('#picked-matches').hidden = !picked;
+            document.querySelector('#picked-matches a').search = new URLSearchParams({ player: picked ?? '' });
+            document.querySelectorAll('#rivals .leader').forEach((el, i) => {
+                el.style.display = (picked ? isPicked(el) : i < 10) ? '' : 'none';
+            });
+        });
+    </script>
+    {% else %}
+    <p>Żadna para nie zagrała jeszcze 5 meczy</p>
+    {% endif %}
+</div>
+
+{% else %}
+<p>Brak meczy</p>
+{% endif %}
+
+{% endblock %}
