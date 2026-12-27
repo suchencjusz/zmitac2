@@ -4,11 +4,13 @@
 <div class="delete-player-container">
     <h2>Usuń gracza</h2>
 
-    <form method="POST" action="{{ url_for('admin.delete_player') }}">
+    <p>Na liście są tylko gracze bez meczy.</p>
+
+    <form method="POST" action="{{ url_for('admin.remove_player') }}" onsubmit="return confirm('Na pewno usunąć tego gracza?')">
 
         <input type="hidden" name="csrf_token" value = "{{ csrf_token() }}" />  
         
-        <div class="form-group">
+        <div style="margin-bottom: 15px">
             <select name="player_id" required>
                 <option value="" disabled selected>Wybierz gracza</option>
                 {% for p in players %}

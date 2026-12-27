@@ -2,10 +2,11 @@ import ast
 import csv
 import datetime
 import io
+import os
 import secrets
 
 from crud.game_mode import create_game_mode, get_game_mode_by_name, get_game_modes, update_game_mode
-from crud.player import create_player, get_all_players, get_player_by_nick
+from crud.player import create_player, delete_player, get_all_players, get_deletable_players, get_player_by_nick
 from decorators import admin_required
 from extensions import db, init_db
 from flask import Blueprint, Response, current_app, flash, redirect, render_template, request, url_for
@@ -14,7 +15,7 @@ from flask_wtf.csrf import CSRFProtect
 from models.models import GameMode, Match, Player
 from schemas.schemas import MatchCreateWithPlayersID, PlayerCreate
 from services.match_service import MatchService
-from werkzeug.security import generate_password_hash
+from werkzeug.security import check_password_hash, generate_password_hash
 
 csrf = CSRFProtect()
 
@@ -50,6 +51,31 @@ def change_someone_password():
 
     players = get_all_players(db.session)
     return render_template("admin/change_someone_password.html", players=players)
+
+
+@admin_bp.route("/change_someone_nick", methods=["GET", "POST"])
+@login_required
+@admin_required
+def change_someone_nick():
+    if request.method == "POST":
+        player = db.session.get(Player, request.form.get("player_id", type=int) or 0)
+        new_nick = request.form.get("new_nick", "").strip()
+
+        if not player or not new_nick:
+            flash("Proszę wypełnić wszystkie pola!", "error")
+        elif player.nick == os.environ.get("ADMIN_NICK", "admin"):
+            # przy starcie aplikacja szuka admina po tym nicku i utworzylaby drugiego
+            flash("Nicku głównego admina nie można zmienić.", "error")
+        elif get_player_by_nick(db.session, new_nick):
+            flash("Gracz o takim nicku już istnieje!", "error")
+        else:
+            player.nick = new_nick
+            db.session.commit()
+            flash("Nick zmieniony pomyślnie!", "success")
+        return redirect(url_for("admin.change_someone_nick"))
+
+    players = get_all_players(db.session)
+    return render_template("admin/change_someone_nick.html", players=players)
 
 
 @admin_bp.route("/change_someone_permissions", methods=["GET", "POST"])
@@ -266,11 +292,50 @@ def export_matches():
     )
 
 
+@admin_bp.route("/delete_last_match", methods=["GET", "POST"])
+@login_required
+@admin_required
+def delete_last_match():
+    if request.method == "POST":
+        # id z formularza, zeby nie usunac innego meczu, jesli ktos w miedzyczasie dodal nowy
+        if MatchService.delete_last_match(db.session, request.form.get("match_id", type=int)):
+            flash("Mecz usunięty, ELO cofnięte.", "success")
+        else:
+            flash("To już nie jest ostatni mecz, sprawdź jeszcze raz.", "error")
+        return redirect(url_for("admin.delete_last_match"))
+
+    match = Match.query.order_by(Match.id.desc()).first()
+    return render_template("admin/delete_last_match.html", match=match)
+
+
+@admin_bp.route("/delete_player", methods=["GET", "POST"])
+@login_required
+@admin_required
+def remove_player():
+    players = get_deletable_players(db.session)
+
+    if request.method == "POST":
+        player_id = request.form.get("player_id", type=int)
+
+        if player_id in [p.id for p in players]:
+            delete_player(db.session, player_id)
+            flash("Gracz usunięty.", "success")
+        else:
+            flash("Tego gracza nie można usunąć.", "error")
+        return redirect(url_for("admin.remove_player"))
+
+    return render_template("admin/delete_player.html", players=players)
+
+
 @admin_bp.route("/clear_db", methods=["GET", "POST"])
 @login_required
 @admin_required
 def clear_db():
     if request.method == "POST":
+        if not check_password_hash(current_user.password, request.form.get("password", "")):
+            flash("Nieprawidłowe hasło!", "error")
+            return redirect(url_for("admin.clear_db"))
+
         try:
             meta = db.metadata
             for table in reversed(meta.sorted_tables):
