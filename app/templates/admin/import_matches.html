@@ -2,15 +2,16 @@
 
 {% block content %}
 
-<h2>Importuj mecze z ZMiTAC <sup>1</sup></h2>
+<h2>Importuj mecze</h2>
 
 <p>Tylko do pustej bazy, bez żadnych meczy.</p>
+<p>Plik .json to pełny eksport ZMiTAC <sup>2</sup>. Plik .csv to dane z ZMiTAC <sup>1</sup> albo eksport uproszczony, bez notatek, sędziów i podziału na mecze rankingowe i towarzyskie.</p>
 
 <div class="basic-form">
     <form method="POST" enctype="multipart/form-data">
         <input type="hidden" name="csrf_token" value = "{{ csrf_token() }}" />  
 
-        <input type="file" id="file" name="file" accept=".csv" required>
+        <input type="file" id="file" name="file" accept=".json,.csv" required>
 
         <button type="submit">Importuj mecze</button>
     </form>
