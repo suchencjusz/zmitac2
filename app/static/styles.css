@@ -37,7 +37,15 @@ body {
 #menu {
     margin-top: 10px;
     margin-bottom: 10px;
-    padding-bottom: 10px;
+}
+
+#menu::after,
+#footer::before {
+    content: "";
+    display: block;
+    width: 30%;
+    min-width: 220px;
+    margin: 10px auto;
     border-bottom: 2px ridge #9e004f;
 }
 
@@ -483,7 +491,8 @@ input, select, textarea {
     margin-top: 15px;
     font-size: 14px;
     padding: 8px 15px;
-    width: 50%;
+    width: 30%;
+    min-width: 220px;
 }
 
 #webauthn-button {
@@ -492,7 +501,8 @@ input, select, textarea {
     margin-top: 15px;
     font-size: 14px;
     padding: 8px 15px;
-    width: 50%;
+    width: 30%;
+    min-width: 220px;
 }
 
 #webauthn-content {
