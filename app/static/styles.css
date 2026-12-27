@@ -20,6 +20,11 @@ body {
 }
 
 @media (max-width: 600px) {
+    #menu::after,
+    #footer::before {
+        width: 80%;
+    }
+
     .container{    
         margin: 4%;
     }
@@ -43,8 +48,7 @@ body {
 #footer::before {
     content: "";
     display: block;
-    width: 30%;
-    min-width: 220px;
+    width: 60%;
     margin: 10px auto;
     border-bottom: 2px ridge #9e004f;
 }
@@ -491,8 +495,7 @@ input, select, textarea {
     margin-top: 15px;
     font-size: 14px;
     padding: 8px 15px;
-    width: 30%;
-    min-width: 220px;
+    width: 50%;
 }
 
 #webauthn-button {
@@ -501,8 +504,7 @@ input, select, textarea {
     margin-top: 15px;
     font-size: 14px;
     padding: 8px 15px;
-    width: 30%;
-    min-width: 220px;
+    width: 50%;
 }
 
 #webauthn-content {
