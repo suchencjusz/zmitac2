@@ -2,43 +2,53 @@
 
 {% block content %}
 <div class="actions-container">
-    <div id="action-item">
-        <h2>Autoryzacja</h2>
+
+    {% if current_user.judge or current_user.admin %}
+    <div class="stats-box">
+        <h2>Mecze</h2>
         <ul>
-            <li><a href="{{ url_for('auth.change_password') }}">Zmień hasło</a></li>
-            <li><a href="{{ url_for('webauthn.actions') }}">Autoryzacaj WebAuthn</a></li></li>
-            <li><a href="{{ url_for('auth.logout') }}">Wyloguj</a></li>
+            <li><a href="{{ url_for('match.add') }}">Dodaj mecz</a></li>
+            {% if current_user.admin %}
+            <li><a href="{{ url_for('admin.delete_last_match') }}">Usuń ostatni mecz</a></li>
+            <li><a href="{{ url_for('admin.add_gamemode') }}">Dodaj tryb gry</a></li>
+            {% endif %}
         </ul>
     </div>
 
-    
-    {% if current_user.admin %}
-    <div id="action-item">
-        <h2>Admin</h2>
+    <div class="stats-box">
+        <h2>Gracze</h2>
         <ul>
-            <li><a href="{{ url_for('admin.change_someone_password') }}">Zmień czyjeś hasło</a></li>
+            <li><a href="{{ url_for('judge.new_player') }}">Dodaj gracza</a></li>
+            {% if current_user.admin %}
             <li><a href="{{ url_for('admin.change_someone_nick') }}">Zmień czyjś nick</a></li>
+            <li><a href="{{ url_for('admin.change_someone_password') }}">Zmień czyjeś hasło</a></li>
             <li><a href="{{ url_for('admin.change_someone_permissions') }}">Zmień czyjeś permisje</a></li>
-            <li><a href="{{ url_for('admin.add_gamemode') }}">Dodaj tryb gry</a></li>
-            <li><a href="{{ url_for('admin.import_matches') }}">Importuj mecze z ZMiTAC <sup>1</sup></a></li>
-            <li><a href="{{ url_for('admin.export_zmitac2') }}">Eksport ZMiTAC <sup>2</sup> (pełny)</a></li>
-            <li><a href="{{ url_for('admin.export_matches') }}">Eksportuj mecze do CSV</a></li>
-            <li><a href="{{ url_for('admin.delete_last_match') }}">Usuń ostatni mecz</a></li>
             <li><a href="{{ url_for('admin.remove_player') }}">Usuń gracza</a></li>
+            {% endif %}
+        </ul>
+    </div>
+    {% endif %}
+
+    {% if current_user.admin %}
+    <div class="stats-box">
+        <h2>Dane</h2>
+        <ul>
+            <li><a href="{{ url_for('admin.export_zmitac2') }}">Eksport ZMiTAC <sup>2</sup> (pełny)</a></li>
+            <li><a href="{{ url_for('admin.export_matches') }}">Eksport CSV (uproszczony)</a></li>
+            <li><a href="{{ url_for('admin.import_matches') }}">Importuj mecze</a></li>
             <li><a href="{{ url_for('admin.clear_db') }}">Wyczyść bazę danych</a></li>
         </ul>
     </div>
     {% endif %}
 
-    {% if current_user.judge %}
-    <div id="action-item">
-        <h2>Sędzia</h2>
+    <div class="stats-box">
+        <h2>Konto</h2>
         <ul>
-            <li><a href="{{ url_for('match.add') }}">Dodaj mecz</a></li>
-            <li><a href="{{ url_for('judge.new_player') }}">Dodaj gracza</a></li>
+            <li><a href="{{ url_for('auth.change_password') }}">Zmień hasło</a></li>
+            <li><a href="{{ url_for('webauthn.actions') }}">Autoryzacja WebAuthn</a></li>
+            <li><a href="{{ url_for('auth.logout') }}">Wyloguj</a></li>
         </ul>
     </div>
-    {% endif %}
 
+</div>
 {% endblock %}
-

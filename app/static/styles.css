@@ -123,9 +123,21 @@ ul, ol, li {
 
 .actions-container {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
-    gap: 10px;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
     padding: 10px;
+}
+
+.actions-container .stats-box + .stats-box {
+    margin: 0;
+}
+
+.actions-container h2 {
+    margin: 0 0 10px;
+}
+
+.actions-container li {
+    margin: 6px 0;
 }
 
 #action {

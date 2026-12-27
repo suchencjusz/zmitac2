@@ -108,3 +108,10 @@ def test_import_only_without_existing_matches(admin):
 
 def test_only_admin_can_export(test_client):
     assert test_client.get("/admin/export_zmitac2").status_code == 302
+
+
+def test_admin_menu_has_categories(admin):
+    page = admin.get("/info/actions").get_data(as_text=True)
+
+    assert all(f"<h2>{name}</h2>" in page for name in ("Gracze", "Mecze", "Dane", "Konto"))
+    assert "/admin/export_zmitac2" in page
