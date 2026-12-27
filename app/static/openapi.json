@@ -1,0 +1,580 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "ZMiTAC 2 API",
+    "version": "1.0.0",
+    "description": "Gracze, mecze i statystyki. Tylko do odczytu, bez logowania."
+  },
+  "servers": [
+    {
+      "url": "/"
+    }
+  ],
+  "paths": {
+    "/api/players": {
+      "get": {
+        "operationId": "getPlayers",
+        "summary": "Ranking graczy, od najwyższego ELO",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "players": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Player"
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "players": [
+                    {
+                      "id": 3,
+                      "nick": "suchix",
+                      "elo": 1075.8,
+                      "matches": 209,
+                      "wins": 121,
+                      "win_ratio": 57.9
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/players/{nick}": {
+      "get": {
+        "operationId": "getPlayer",
+        "summary": "Jeden gracz z historią ELO",
+        "parameters": [
+          {
+            "name": "nick",
+            "in": "path",
+            "required": true,
+            "description": "Nick gracza",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlayerDetails"
+                },
+                "example": {
+                  "id": 3,
+                  "nick": "suchix",
+                  "elo": 1075.8,
+                  "matches": 209,
+                  "wins": 121,
+                  "win_ratio": 57.9,
+                  "elo_history": [
+                    {
+                      "match_id": 1,
+                      "date": "2024-12-10T16:41:00",
+                      "elo": 981.0
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Nie ma takiego gracza",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/matches": {
+      "get": {
+        "operationId": "getMatches",
+        "summary": "Mecze od najnowszego, filtry można łączyć",
+        "parameters": [
+          {
+            "name": "player",
+            "in": "query",
+            "description": "Nick gracza",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "rival",
+            "in": "query",
+            "description": "Nick przeciwnika",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "year",
+            "in": "query",
+            "description": "Rok",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9999
+            }
+          },
+          {
+            "name": "month",
+            "in": "query",
+            "description": "Miesiąc, 1 to styczeń",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 12
+            }
+          },
+          {
+            "name": "day",
+            "in": "query",
+            "description": "Dzień tygodnia, 0 to poniedziałek",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 6
+            }
+          },
+          {
+            "name": "hour",
+            "in": "query",
+            "description": "Godzina",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 23
+            }
+          },
+          {
+            "name": "ranked",
+            "in": "query",
+            "description": "1 rankingowe, 0 towarzyskie",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Ile meczów zwrócić",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "description": "Ile meczów pominąć",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000,
+              "default": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "total": {
+                      "type": "integer",
+                      "description": "Ile meczów pasuje do filtrów"
+                    },
+                    "limit": {
+                      "type": "integer",
+                      "description": "Ile meczów na stronie"
+                    },
+                    "offset": {
+                      "type": "integer",
+                      "description": "Ile meczów pominięto"
+                    },
+                    "matches": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Match"
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "total": 390,
+                  "limit": 1,
+                  "offset": 0,
+                  "matches": [
+                    {
+                      "id": 390,
+                      "date": "2025-07-02T13:22:00",
+                      "is_ranked": true,
+                      "game_mode": "8-ball",
+                      "additional_info": null,
+                      "winners": [
+                        {
+                          "nick": "michal",
+                          "elo_change": 20.1
+                        }
+                      ],
+                      "losers": [
+                        {
+                          "nick": "remzak",
+                          "elo_change": -20.1
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Błędny albo nieznany parametr",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/matches/{id}": {
+      "get": {
+        "operationId": "getMatch",
+        "summary": "Jeden mecz",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Numer meczu",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Match"
+                },
+                "example": {
+                  "id": 390,
+                  "date": "2025-07-02T13:22:00",
+                  "is_ranked": true,
+                  "game_mode": "8-ball",
+                  "additional_info": null,
+                  "winners": [
+                    {
+                      "nick": "michal",
+                      "elo_change": 20.1
+                    }
+                  ],
+                  "losers": [
+                    {
+                      "nick": "remzak",
+                      "elo_change": -20.1
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Nie ma takiego meczu",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/stats": {
+      "get": {
+        "operationId": "getStats",
+        "summary": "Kiedy i kto z kim gra",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "total": {
+                      "type": "integer",
+                      "description": "Liczba wszystkich meczów"
+                    },
+                    "hours": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "day": {
+                            "type": "integer",
+                            "description": "Dzień tygodnia, 0 to poniedziałek"
+                          },
+                          "hour": {
+                            "type": "integer",
+                            "description": "Godzina"
+                          },
+                          "matches": {
+                            "type": "integer",
+                            "description": "Liczba meczów"
+                          }
+                        }
+                      },
+                      "description": "Bez godzin, w których nikt nie grał"
+                    },
+                    "months": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "month": {
+                            "type": "integer",
+                            "description": "Miesiąc, 1 to styczeń"
+                          },
+                          "matches": {
+                            "type": "integer",
+                            "description": "Liczba meczów"
+                          }
+                        }
+                      },
+                      "description": "Ten sam miesiąc z różnych lat liczy się razem"
+                    },
+                    "rivals": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "players": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "matches": {
+                            "type": "integer",
+                            "description": "Liczba meczów"
+                          }
+                        }
+                      },
+                      "description": "Przeciwnicy z co najmniej 5 meczami"
+                    }
+                  }
+                },
+                "example": {
+                  "total": 390,
+                  "hours": [
+                    {
+                      "day": 1,
+                      "hour": 18,
+                      "matches": 30
+                    }
+                  ],
+                  "months": [
+                    {
+                      "month": 3,
+                      "matches": 157
+                    }
+                  ],
+                  "rivals": [
+                    {
+                      "players": [
+                        "filip_pro",
+                        "suchix"
+                      ],
+                      "matches": 75
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Player": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Stały numer gracza, nick może się zmienić"
+          },
+          "nick": {
+            "type": "string",
+            "description": "Nick"
+          },
+          "elo": {
+            "type": "number",
+            "description": "Obecne ELO"
+          },
+          "matches": {
+            "type": "integer",
+            "description": "Liczba meczów"
+          },
+          "wins": {
+            "type": "integer",
+            "description": "Liczba wygranych"
+          },
+          "win_ratio": {
+            "type": "number",
+            "description": "Procent wygranych"
+          }
+        }
+      },
+      "PlayerDetails": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Stały numer gracza, nick może się zmienić"
+          },
+          "nick": {
+            "type": "string",
+            "description": "Nick"
+          },
+          "elo": {
+            "type": "number",
+            "description": "Obecne ELO"
+          },
+          "matches": {
+            "type": "integer",
+            "description": "Liczba meczów"
+          },
+          "wins": {
+            "type": "integer",
+            "description": "Liczba wygranych"
+          },
+          "win_ratio": {
+            "type": "number",
+            "description": "Procent wygranych"
+          },
+          "elo_history": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "match_id": {
+                  "type": "integer",
+                  "description": "Numer meczu"
+                },
+                "date": {
+                  "type": "string",
+                  "description": "Data meczu, czas polski"
+                },
+                "elo": {
+                  "type": "number",
+                  "description": "ELO po meczu"
+                }
+              }
+            },
+            "description": "Od najstarszego meczu"
+          }
+        }
+      },
+      "MatchPlayer": {
+        "type": "object",
+        "properties": {
+          "nick": {
+            "type": "string",
+            "description": "Nick"
+          },
+          "elo_change": {
+            "type": "number",
+            "description": "Zmiana ELO w tym meczu"
+          }
+        }
+      },
+      "Match": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Numer meczu"
+          },
+          "date": {
+            "type": "string",
+            "description": "Data meczu, czas polski"
+          },
+          "is_ranked": {
+            "type": "boolean",
+            "description": "Czy mecz liczy się do ELO"
+          },
+          "game_mode": {
+            "type": "string",
+            "description": "Tryb gry"
+          },
+          "additional_info": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Notatka do meczu"
+          },
+          "winners": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MatchPlayer"
+            }
+          },
+          "losers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MatchPlayer"
+            }
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string",
+            "description": "Co poszło nie tak"
+          }
+        }
+      }
+    }
+  }
+}

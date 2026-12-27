@@ -3,7 +3,7 @@ from datetime import datetime
 
 from config import Config, TestConfig
 from extensions import db, ensure_admin_user, init_db, login_manager
-from flask import Flask, flash, render_template
+from flask import Flask, flash, render_template, request
 from flask_wtf.csrf import CSRFProtect
 from models.models import Player
 from werkzeug.middleware.proxy_fix import ProxyFix
@@ -23,6 +23,11 @@ def create_app(config: Config) -> Flask:
     )
 
     CSRFProtect(app)
+
+    # json w API: polskie znaki i kolejnosc pol bez zmian
+    app.json.ensure_ascii = False
+    app.json.sort_keys = False
+    app.jinja_env.policies["json.dumps_kwargs"] = {"sort_keys": False}
 
     #
     # config & patch for tests
@@ -70,6 +75,7 @@ def create_app(config: Config) -> Flask:
     # blueprints
     #
     from routes.admin_bp import admin_bp
+    from routes.api_bp import api_bp
     from routes.auth_bp import auth_bp
     from routes.index_bp import index_bp
     from routes.info_bp import info_bp
@@ -80,6 +86,7 @@ def create_app(config: Config) -> Flask:
 
     app.register_blueprint(index_bp, url_prefix="/")
     app.register_blueprint(admin_bp, url_prefix="/admin")
+    app.register_blueprint(api_bp, url_prefix="/api")
     app.register_blueprint(auth_bp, url_prefix="/auth")
     app.register_blueprint(info_bp, url_prefix="/info")
     app.register_blueprint(judge_bp, url_prefix="/judge")
@@ -105,6 +112,8 @@ def create_app(config: Config) -> Flask:
 
     @app.errorhandler(404)
     def not_found_error(error):
+        if request.path.startswith("/api/"):
+            return {"error": "Nie ma takiego adresu"}, 404
         return render_template("errors/404.html"), 404
 
     @app.teardown_appcontext

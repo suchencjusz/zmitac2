@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h2>API</h2>
+
+<p>{{ spec.info.description }}</p>
+<p>Odpowiedzi są w JSON, a daty w czasie polskim. Opis dla programów: <a href="{{ url_for('api.openapi') }}">openapi.json</a></p>
+
+{% for path, methods in spec.paths.items() %}
+{% set operation = methods["get"] %}
+{% set ok = operation.responses["200"].content["application/json"] %}
+<div class="stats-box">
+    <h3>GET {% if "{" in path %}{{ path }}{% else %}<a href="{{ path }}">{{ path }}</a>{% endif %}</h3>
+    <p>{{ operation.summary }}</p>
+
+    {% if operation.parameters %}
+    <div class="table-wrapper">
+        <table>
+            <tr>
+                <th>Parametr</th>
+                <th>Opis</th>
+                <th>Wartości</th>
+            </tr>
+            {% for param in operation.parameters %}
+            <tr>
+                <td>{{ param.name }}</td>
+                <td>{{ param.description }}</td>
+                <td>{% if param.schema.maximum is defined %}{{ param.schema.minimum }}-{{ param.schema.maximum }}{% if param.schema.default is defined %}, domyślnie {{ param.schema.default }}{% endif %}{% else %}{{ "liczba" if param.schema.type == "integer" else "tekst" }}{% endif %}</td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+    {% endif %}
+
+    <pre class="api-example">{{ ok.example|tojson(indent=2) }}</pre>
+
+    {% for code, response in operation.responses.items() if code != "200" %}
+    <p>Błąd {{ code }}: {{ response.description }}</p>
+    {% endfor %}
+</div>
+{% endfor %}
+
+{% endblock %}
