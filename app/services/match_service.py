@@ -1,3 +1,5 @@
+from datetime import datetime, timedelta
+
 from crud.match import create_match, get_match_by_id
 from crud.match_player import create_match_player, get_match_players_elo_changes_by_match_id
 from crud.player import get_player_by_id, update_player_elo
@@ -51,6 +53,10 @@ class MatchService:
     @staticmethod
     def process_match(db, match_data: MatchCreate, recalculate: bool = True):
         try:
+            # minuta zapasu na rozjechane zegary
+            if match_data.date > datetime.now() + timedelta(minutes=1):
+                raise ValueError("Mecz nie może być z przyszłości")
+
             # 1. Walidacja - pobierz graczy
             winners = [get_player_by_id(db, pid) for pid in match_data.players_ids_winners]
             losers = [get_player_by_id(db, pid) for pid in match_data.players_ids_losers]

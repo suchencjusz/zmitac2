@@ -192,3 +192,46 @@ def test_import_of_unsorted_matches_counts_elo_by_date(app, test_client):
     changes = [next(mp.elo_change for mp in m.players if mp.is_winner) for m in (older, newer)]
     assert changes[0] == 19
     assert changes[1] < 19
+
+
+def test_match_from_the_future_is_rejected(app, test_client):
+    import datetime
+
+    from extensions import db
+    from models.models import Match, Player
+
+    test_client.post("/auth/login", data={"nick": "admin", "password": "admin123"})
+    players = [Player(nick=f"gracz{i}", password="x") for i in range(2)]
+    db.session.add_all(players)
+    db.session.commit()
+    a, b = [p.id for p in players]
+
+    def add(date):
+        form = {"players1": a, "players2": b, "winner": a, "date": f"{date:%Y-%m-%d}", "time": f"{date:%H:%M}"}
+        return test_client.post("/match/add", data=form, follow_redirects=True).get_data(as_text=True)
+
+    now = datetime.datetime.now()
+    assert "z przyszłości" in add(now + datetime.timedelta(minutes=5))
+    assert Match.query.count() == 0
+    add(now)
+    assert Match.query.count() == 1
+
+
+def test_winner_must_play_in_the_match(app, test_client):
+    from extensions import db
+    from models.models import Match, Player
+
+    test_client.post("/auth/login", data={"nick": "admin", "password": "admin123"})
+    players = [Player(nick=f"gracz{i}", password="x") for i in range(3)]
+    db.session.add_all(players)
+    db.session.commit()
+    a, b, spectator = [p.id for p in players]
+
+    form = {"players1": a, "players2": b, "date": "2026-01-01", "time": "12:00"}
+    for forged in ({"winner": spectator}, {"winner": "glupoty"}, {"winner": "C", "teams": "1"}):
+        page = test_client.post("/match/add", data=form | forged, follow_redirects=True).get_data(as_text=True)
+        assert "Zwycięzca musi grać w tym meczu" in page
+    assert Match.query.count() == 0
+
+    test_client.post("/match/add", data=form | {"winner": b})
+    assert Match.query.count() == 1

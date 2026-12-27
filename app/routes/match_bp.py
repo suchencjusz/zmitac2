@@ -139,6 +139,8 @@ def add():
             flash("Gracze nie mogą się powtarzać.", "danger")
         elif not winner:
             flash("Musisz wybrać zwycięzcę.", "danger")
+        elif winner not in (("A", "B") if teams else players1 + players2):
+            flash("Zwycięzca musi grać w tym meczu.", "danger")
         elif len(players1) != len(players2):
             flash("Drużyny muszą mieć taki sam rozmiar.", "danger")
         else:
