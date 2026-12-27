@@ -229,6 +229,21 @@ def test_match_from_the_future_is_rejected(app, test_client):
     assert Match.query.count() == 1
 
 
+def test_player_page_works_with_slash_in_nick(app, test_client):
+    from extensions import db
+    from flask import url_for
+    from models.models import Player
+
+    db.session.add(Player(nick="ac/dc", password="x"))
+    db.session.commit()
+    with app.test_request_context():
+        url = url_for("player.info", player_nick="ac/dc")
+
+    page = test_client.get(url)
+    assert page.status_code == 200
+    assert "<h2>ac/dc</h2>" in page.get_data(as_text=True)
+
+
 def test_winner_must_play_in_the_match(app, test_client):
     from extensions import db
     from models.models import Match, Player
