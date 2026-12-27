@@ -59,27 +59,4 @@
     </div>
 </div>
 
-<style>
-.clickable-cell {
-    /* zostaw domyślny padding td jak w reszcie tabeli */
-    vertical-align: middle;
-}
-
-/* link pokrywa cały obszar wizualny komórki bez psucia layoutu */
-.clickable-cell .cell-link {
-    display: block;
-    text-decoration: none;
-    color: inherit;
-    text-align: center;
-
-    /* ustaw tyle samo co padding td i skompensuj marginesem */
-    padding: 8px;     /* dopasuj do paddingu twoich komórek */
-    margin: -8px;     /* dokładnie odwrotność powyższego */
-}
-
-.clickable-cell .cell-link:hover {
-    background-color: rgba(0, 0, 0, 0.05);
-}
-</style>
-
 {% endblock %}

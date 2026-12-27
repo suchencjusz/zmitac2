@@ -425,6 +425,23 @@ select[multiple] option:checked {
     background-color: rgba(100, 149, 237, 0.1);
 }
 
+.clickable-cell {
+    vertical-align: middle;
+}
+
+.clickable-cell .cell-link {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+    text-align: center;
+    padding: 8px;
+    margin: -8px;
+}
+
+.clickable-cell .cell-link:hover {
+    background-color: rgba(0, 0, 0, 0.05);
+}
+
 /* special marqque for fit-in */
 
 .marquee {
