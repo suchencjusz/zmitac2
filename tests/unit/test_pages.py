@@ -143,3 +143,28 @@ def test_team_match_page_shows_all_players_and_no_passwords(app, test_client):
     page = test_client.get(f"/match/{match_id}").get_data(as_text=True)
     assert "tajny-hash" not in page
     assert all(f"druzyna{i}" in page for i in range(4))
+
+
+def test_only_admin_can_set_match_date(app, test_client):
+    import datetime
+
+    from extensions import db
+    from models.models import Match, Player
+    from werkzeug.security import generate_password_hash
+
+    judge = Player(nick="sedzia", password=generate_password_hash("Haslo123!"), judge=True)
+    players = [Player(nick=f"gracz{i}", password="x") for i in range(2)]
+    db.session.add_all([judge, *players])
+    db.session.commit()
+    a, b = [p.id for p in players]
+    form = {"players1": a, "players2": b, "winner": a, "date": "2020-01-01", "time": "12:00"}
+
+    def add_match_as(nick, password):
+        test_client.post("/auth/login", data={"nick": nick, "password": password})
+        test_client.post("/match/add", data=form)
+        test_client.get("/auth/logout")
+        return Match.query.order_by(Match.id.desc()).first().date
+
+    judge_date = add_match_as("sedzia", "Haslo123!")
+    assert abs(datetime.datetime.now() - judge_date) < datetime.timedelta(minutes=1)
+    assert add_match_as("admin", "admin123") == datetime.datetime(2020, 1, 1, 12, 0)

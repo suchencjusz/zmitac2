@@ -3,7 +3,8 @@ FROM python:3.12-slim
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     FLASK_APP=app \
-    FLASK_ENV=production
+    FLASK_ENV=production \
+    TZ=Europe/Warsaw
 
 WORKDIR /code
 
