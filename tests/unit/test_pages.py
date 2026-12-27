@@ -36,7 +36,7 @@ def test_clear_db_keeps_admin_and_default_game_mode(app, test_client):
     from models.models import GameMode, Player
 
     test_client.post("/auth/login", data={"nick": "admin", "password": "admin123"})
-    test_client.post("/admin/clear_db")
+    test_client.post("/admin/clear_db", data={"password": "admin123"})
 
     with app.app_context():
         assert Player.query.filter_by(nick="admin").first() is not None
@@ -53,3 +53,93 @@ def test_snow_season_dates():
     assert is_snow_season(datetime(2026, 12, 31, 23, 59))
     assert not is_snow_season(datetime(2027, 1, 1))
     assert not is_snow_season(datetime(2026, 6, 6))
+
+
+def test_clear_db_needs_password(app, test_client):
+    from extensions import db
+    from models.models import Player
+
+    test_client.post("/auth/login", data={"nick": "admin", "password": "admin123"})
+    db.session.add(Player(nick="zostaje", password="x"))
+    db.session.commit()
+
+    test_client.post("/admin/clear_db", data={"password": "zle"})
+
+    assert Player.query.filter_by(nick="zostaje").first() is not None
+
+
+def test_admin_deletes_last_match_and_only_players_without_matches(app, test_client):
+    from extensions import db
+    from models.models import Match, Player
+
+    test_client.post("/auth/login", data={"nick": "admin", "password": "admin123"})
+    db.session.add_all([Player(nick="x1", password="x"), Player(nick="x2", password="x")])
+    db.session.commit()
+    x1, x2 = (Player.query.filter_by(nick=n).first().id for n in ("x1", "x2"))
+
+    form = {"players1": x1, "players2": x2, "winner": x1, "ranked": "1", "date": "2026-01-01", "time": "12:00"}
+    test_client.post("/match/add", data=form)
+    test_client.post("/match/add", data=form)
+    first, last = (m.id for m in Match.query.order_by(Match.id).all()[-2:])
+    elo_after_two = db.session.get(Player, x1).elo
+
+    test_client.post("/admin/delete_last_match", data={"match_id": first})
+    assert db.session.get(Match, first) is not None
+
+    assert test_client.get("/admin/delete_last_match").status_code == 200
+    test_client.post("/admin/delete_last_match", data={"match_id": last})
+    db.session.expire_all()
+    assert db.session.get(Match, last) is None
+    assert 1000 < db.session.get(Player, x1).elo < elo_after_two
+
+    test_client.post("/admin/delete_player", data={"player_id": x1})
+    assert db.session.get(Player, x1) is not None
+
+    test_client.post("/admin/delete_last_match", data={"match_id": first})
+    db.session.expire_all()
+    assert round(db.session.get(Player, x1).elo, 6) == round(db.session.get(Player, x2).elo, 6) == 1000
+
+    test_client.post("/admin/delete_player", data={"player_id": x1})
+    db.session.expire_all()
+    assert db.session.get(Player, x1) is None
+
+
+def test_admin_changes_nick(app, test_client):
+    from extensions import db
+    from models.models import Player
+
+    test_client.post("/auth/login", data={"nick": "admin", "password": "admin123"})
+    db.session.add_all([Player(nick="stary", password="x"), Player(nick="zajety", password="x")])
+    db.session.commit()
+    player_id = Player.query.filter_by(nick="stary").first().id
+    admin_id = Player.query.filter_by(nick="admin").first().id
+
+    assert test_client.get("/admin/change_someone_nick").status_code == 200
+    test_client.post("/admin/change_someone_nick", data={"player_id": player_id, "new_nick": "zajety"})
+    test_client.post("/admin/change_someone_nick", data={"player_id": admin_id, "new_nick": "szef"})
+    db.session.expire_all()
+    assert db.session.get(Player, player_id).nick == "stary"
+    assert db.session.get(Player, admin_id).nick == "admin"
+
+    test_client.post("/admin/change_someone_nick", data={"player_id": player_id, "new_nick": " nowy "})
+    db.session.expire_all()
+    assert db.session.get(Player, player_id).nick == "nowy"
+
+
+def test_team_match_page_shows_all_players_and_no_passwords(app, test_client):
+    from extensions import db
+    from models.models import Match, Player
+
+    test_client.post("/auth/login", data={"nick": "admin", "password": "admin123"})
+    players = [Player(nick=f"druzyna{i}", password="tajny-hash") for i in range(4)]
+    db.session.add_all(players)
+    db.session.commit()
+    ids = [p.id for p in players]
+
+    form = {"teams": "1", "players1": ids[:2], "players2": ids[2:], "winner": "A", "date": "2026-01-01", "time": "12:00"}
+    test_client.post("/match/add", data=form)
+    match_id = Match.query.order_by(Match.id.desc()).first().id
+
+    page = test_client.get(f"/match/{match_id}").get_data(as_text=True)
+    assert "tajny-hash" not in page
+    assert all(f"druzyna{i}" in page for i in range(4))
