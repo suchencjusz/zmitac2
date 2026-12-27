@@ -78,7 +78,14 @@
 
         <br>
 
-        <input type="submit" id="game-add-submit" value="Dodaj mecz">
+        <div id="match-summary" hidden>
+            <p id="summary-players"></p>
+            <p>wygrywa: <b id="summary-winner"></b></p>
+            <p id="summary-details"></p>
+        </div>
+
+        <label for="confirm">przeciągnij w prawo, żeby dodać mecz</label>
+        <input type="range" id="confirm" min="0" max="100" value="0">
     </form>
 
     <script>
@@ -87,7 +94,9 @@
         const players2 = document.querySelector('#players2');
         const winner = document.querySelector('#winner');
         const infoBox = document.querySelector('#form-info-box');
-        const submit = document.querySelector('#game-add-submit');
+        const form = document.querySelector('#game-add-form');
+        const summary = document.querySelector('#match-summary');
+        const confirmSlider = document.querySelector('#confirm');
 
         // wybrani gracze, bez opcji "Wybierz gracza"
         function selected(select) {
@@ -105,8 +114,19 @@
             return '';
         }
 
-        function updateSubmit() {
-            submit.disabled = !winner.value;
+        const names = team => team.map(option => option.text).join(', ');
+
+        function updateSummary() {
+            const ranked = document.querySelector('#ranked').checked ? 'rankingowy' : 'towarzyski';
+            const date = document.querySelector('#date');
+            const time = document.querySelector('#time');
+
+            summary.hidden = !winner.value;
+            confirmSlider.disabled = !winner.value;
+
+            document.querySelector('#summary-players').textContent = `${names(selected(players1))} vs ${names(selected(players2))}`;
+            document.querySelector('#summary-winner').textContent = winner.selectedOptions[0].text;
+            document.querySelector('#summary-details').textContent = date ? `${ranked}, ${date.value} ${time.value}` : ranked;
         }
 
         function updateForm() {
@@ -114,7 +134,6 @@
             const b = selected(players2);
             const error = findError(a, b);
             const ready = a.length && b.length && !error;
-            const names = team => team.map(option => option.text).join(', ');
 
             document.querySelectorAll('.team-letter').forEach(letter => {
                 letter.style.display = teams.checked ? 'block' : 'none';
@@ -133,7 +152,7 @@
                 winner.add(new Option(teams.checked ? `B: ${names(b)}` : names(b), teams.checked ? 'B' : b[0].value));
             }
 
-            updateSubmit();
+            updateSummary();
         }
 
         teams.addEventListener('change', () => {
@@ -147,7 +166,26 @@
 
         players1.addEventListener('change', updateForm);
         players2.addEventListener('change', updateForm);
-        winner.addEventListener('change', updateSubmit);
+        form.addEventListener('change', updateSummary);
+
+        // suwak trzeba zlapac z lewej i dociagnac do konca, samo klikniecie na koncu nie wystarczy
+        let grabbed = false;
+
+        confirmSlider.addEventListener('pointerdown', event => {
+            grabbed = event.offsetX < confirmSlider.offsetWidth / 4;
+        });
+
+        // z klawiatury: klawisz End
+        confirmSlider.addEventListener('keydown', () => { grabbed = true; });
+
+        confirmSlider.addEventListener('change', () => {
+            if (grabbed && confirmSlider.value === '100' && form.reportValidity()) {
+                form.submit();
+                confirmSlider.disabled = true;
+            } else {
+                confirmSlider.value = 0;
+            }
+        });
 
         updateForm();
     </script>

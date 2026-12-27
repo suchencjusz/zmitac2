@@ -310,20 +310,41 @@ th {
     max-width: 320px;
 }
 
-#form-info-box {
+.flash,
+#form-info-box,
+#match-summary {
     width: fit-content;
     max-width: 80%;
-    margin: 15px auto 0;
+    margin: 15px auto;
     padding: 10px;
-    border: 4px ridge #FF0000;
-    color: #FFFF00;
+    border: 4px ridge #00FF00;
     font-weight: bold;
 }
 
-input[type="submit"]:disabled {
-    background: #444;
-    border-color: #666;
-    color: #999;
+.flash-error,
+.flash-danger,
+#form-info-box {
+    border-color: #FF0000;
+    color: #FFFF00;
+}
+
+#match-summary p {
+    margin: 5px 0;
+}
+
+#confirm {
+    display: block;
+    width: 80%;
+    max-width: 320px;
+    margin: 10px auto;
+    padding: 0;
+    border: none;
+    background: none;
+    accent-color: #FF00FF;
+}
+
+#confirm:disabled {
+    opacity: 0.4;
     cursor: not-allowed;
 }
 

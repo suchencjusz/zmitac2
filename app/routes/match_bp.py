@@ -5,7 +5,7 @@ from crud.match_player import get_all_matches_with_nicknames
 from crud.player import get_all_players, get_player_by_id
 from decorators import judge_required
 from extensions import generate_elegant_datetime_ago, get_db
-from flask import Blueprint, flash, redirect, render_template, request
+from flask import Blueprint, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
 from flask_wtf.csrf import CSRFProtect
 from schemas.schemas import MatchCreateWithPlayersID
@@ -149,6 +149,7 @@ def add():
                 players_ids_winners=_winners,
                 players_ids_losers=_losers,
             )
+            return redirect(url_for("match.add"))  # zeby F5 nie dodalo meczu drugi raz
 
     players = get_all_players(get_db())
 
