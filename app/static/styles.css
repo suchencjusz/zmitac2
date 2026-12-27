@@ -603,6 +603,10 @@ input, select, textarea {
     color: #FF0000;
 }
 
+.roles span {
+    margin: 0 6px;
+}
+
 .nowrap {
     white-space: nowrap;
 }
