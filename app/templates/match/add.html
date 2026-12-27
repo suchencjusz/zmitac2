@@ -6,189 +6,150 @@
 
 <div id="game-add">
 
-    <div id="game-add-players">
+    <form method="post" id="game-add-form" autocomplete="off">
 
-        <form method="post" id="game-add-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
 
-            <input type="hidden" name="csrf_token" value = "{{ csrf_token() }}" />  
+        <div class="toggle-container">
+            <label for="teams" class="toggle-label">Drużynowy</label>
+            <input type="checkbox" name="teams" id="teams" value="1" class="toggle-input">
+            <label for="teams" class="toggle-switch"></label>
+        </div>
 
-            <div class="toggle-container">
-                <label for="teams" class="toggle-label">Drużynowy</label>
-                <input type="checkbox" name="teams" id="teams" value="1" class="toggle-input">
-                <label for="teams" class="toggle-switch"></label>
-            </div>
+        <div class="toggle-container">
+            <label for="ranked" class="toggle-label">Rankingowy</label>
+            <input type="checkbox" name="ranked" id="ranked" value="1" class="toggle-input" checked>
+            <label for="ranked" class="toggle-switch"></label>
+        </div>
 
-            <div class="toggle-container">
-                <label for="ranked" class="toggle-label">Rankingowy</label>
-                <input type="checkbox" name="ranked" id="ranked" value="1" class="toggle-input" checked> 
-                <label for="ranked" class="toggle-switch"></label>
-            </div>
+        {% if is_admin %}
+        <div class="toggle-container">
+            <label for="date" class="toggle-label">Data</label>
+            <input type="date" name="date" id="date" required>
+            <input type="time" name="time" id="time" required>
+        </div>
 
-            {% if is_admin %}
-            <div class="toggle-container">
-                <label for="date" class="toggle-label">Data</label>
-                <input type="date" name="date" id="date" required>
-                <input type="time" name="time" id="time" required>
-            </div>
+        <script>
+            const pad = n => String(n).padStart(2, '0');
+            const now = new Date();
 
-            <script>
-                const date = document.querySelector('#date');
-                const time = document.querySelector('#time');
+            document.querySelector('#date').value = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+            document.querySelector('#time').value = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
+        </script>
+        {% endif %}
 
-                const now = new Date();
-                const year = now.getFullYear();
-                const month = now.getMonth() + 1;
-                const day = now.getDate();
-                const hour = now.getHours();
-                const minute = now.getMinutes();
+        <br>
 
-                date.value = `${year}-${month < 10 ? '0' + month : month}-${day < 10 ? '0' + day : day}`;
-                time.value = `${hour < 10 ? '0' + hour : hour}:${minute < 10 ? '0' + minute : minute}`;
-            </script>
-            {% endif %}
+        <div id="game-add-players">
+            <p class="team-letter">A</p>
+            <select name="players1" id="players1" required>
+                <option value="" disabled selected>Wybierz gracza</option>
+                {% for player in players %}
+                <option value="{{ player.id }}">{{ player.nick }}</option>
+                {% endfor %}
+            </select>
 
-            <br>
+            <!-- to do: bajer niech segreguje graczy wdlug najczestych graczy dla sędzi, moze jakas opcja w preferencjach? -->
 
-            <div id="game-add-players">
-                <p id="team-letter">A</p>
-                <select name="players1" id="players1" required>
-                    {% for player in players %}
-                    <option value="{{ player.id }}">{{ player.nick }}</option>
-                    {% endfor %}
-                </select>
+            <p>vs</p>
 
-                <!-- to do: bajer niech segreguje graczy wdlug najczestych graczy dla sędzi, moze jakas opcja w preferencjach? -->
-            
-                <p>vs</p>
-            
-                <p id="team-letter">B</p>
-                <select name="players2" id="players2" required>
-                    {% for player in players %}
-                    <option value="{{ player.id }}">{{ player.nick }}</option>
-                    {% endfor %}
-                </select>
+            <p class="team-letter">B</p>
+            <select name="players2" id="players2" required>
+                <option value="" disabled selected>Wybierz gracza</option>
+                {% for player in players %}
+                <option value="{{ player.id }}">{{ player.nick }}</option>
+                {% endfor %}
+            </select>
+        </div>
 
-            </div>
+        <br>
 
-            <br>
+        <div id="game-add-winner">
+            <select name="winner" id="winner" required></select>
+        </div>
 
-            <div id="game-add-winner">
-                <select name="winner" id="winner" required>
-                    
-                </select>
-            </div>
+        <br>
 
-            <br>
+        <div id="game-add-additional-info">
+            <textarea name="additional_info" id="additional_info" rows="4" cols="50" placeholder="Dodatkowe info (opcjonalne)"></textarea>
+        </div>
 
-            <div id="game-add-additional-info">
-                <textarea name="additional_info" id="additional_info" rows="4" cols="50" placeholder="Dodatkowe info (opcjonalne)"></textarea>
-            </div>
+        <p id="form-info-box" role="alert" hidden></p>
 
+        <br>
 
-            <br>
-
-            <input type="submit" value="Dodaj mecz">
-        </form>
-
-    </div>
-
-    <p id="form-info-box">chyba cie pokickalo!</p>
-
-<!-- to do: fix przy inicie danychx przy inicie 
- to do: napraw zeby sie nie dalo dodac tego samego meczu
- tej -->
+        <input type="submit" id="game-add-submit" value="Dodaj mecz">
+    </form>
 
     <script>
-
-        const toggle = document.querySelector('#teams');
-        const toggle_team_letters = document.querySelectorAll('#team-letter');
+        const teams = document.querySelector('#teams');
         const players1 = document.querySelector('#players1');
         const players2 = document.querySelector('#players2');
-
         const winner = document.querySelector('#winner');
+        const infoBox = document.querySelector('#form-info-box');
+        const submit = document.querySelector('#game-add-submit');
 
-        function updateWinner() {
+        // wybrani gracze, bez opcji "Wybierz gracza"
+        function selected(select) {
+            return Array.from(select.selectedOptions).filter(option => option.value);
+        }
 
-            toggle_team_letters.forEach(letter => {
-                letter.style.display = toggle.checked ? 'block' : 'none';
+        function findError(a, b) {
+            if (!a.length || !b.length) return '';
+
+            if (a.some(x => b.some(y => x.value === y.value))) {
+                return teams.checked ? 'Ten sam gracz jest w obu drużynach.' : 'Nie można grać z samym sobą.';
+            }
+            if (a.length !== b.length) return `Drużyny muszą być równe, a jest ${a.length} na ${b.length}.`;
+
+            return '';
+        }
+
+        function updateSubmit() {
+            submit.disabled = !winner.value;
+        }
+
+        function updateForm() {
+            const a = selected(players1);
+            const b = selected(players2);
+            const error = findError(a, b);
+            const ready = a.length && b.length && !error;
+            const names = team => team.map(option => option.text).join(', ');
+
+            document.querySelectorAll('.team-letter').forEach(letter => {
+                letter.style.display = teams.checked ? 'block' : 'none';
             });
 
-            winner.innerHTML = '';
-            
-            if (toggle.checked) {
-                const team1Players = Array.from(players1.selectedOptions).map(option => option.value);
-                const team2Players = Array.from(players2.selectedOptions).map(option => option.value);
-                
-                console.log('Team A players:', team1Players);
-                console.log('Team B players:', team2Players);
-                
-                if ((team1Players.length != team2Players.length) || team1Players.length === 0 || team2Players.length === 0) {
-                    const option0 = document.createElement('option');
-                    option0.value = '';
-                    option0.innerText = 'Wybierz graczy';
-                    winner.appendChild(option0);
-                    return;
-                }
-                
-                const option1 = document.createElement('option');
-                option1.value = 'A';
-                option1.innerText = 'Drużyna A';
-                winner.appendChild(option1);
-                
-                const option2 = document.createElement('option');
-                option2.value = 'B';
-                option2.innerText = 'Drużyna B';
-                winner.appendChild(option2);
-                
-            } else {
-                const players1Value = players1.value;
-                const players2Value = players2.value;
-                
-                if (players1Value === players2Value || !players1Value || !players2Value) {
-                    const option0 = document.createElement('option');
-                    option0.value = '';
-                    option0.innerText = 'Wybierz różnych graczy';
-                    winner.appendChild(option0);
-                    return;
-                }
-                
-                const option0 = document.createElement('option');
-                option0.value = '';
-                option0.innerText = '';
-                winner.appendChild(option0);
-                
-                const option1 = document.createElement('option');
-                option1.value = players1Value;
-                option1.innerText = players1.options[players1.selectedIndex].innerText;
-                winner.appendChild(option1);
-                
-                const option2 = document.createElement('option');
-                option2.value = players2Value;
-                option2.innerText = players2.options[players2.selectedIndex].innerText;
-                winner.appendChild(option2);
+            infoBox.textContent = error ? `chyba cie pokickalo! ${error}` : '';
+            infoBox.hidden = !error;
+
+            // lista zwyciezcow od nowa po kazdej zmianie graczy
+            const label = teams.checked ? 'Wybierz zwycięzców' : 'Wybierz zwycięzcę';
+            winner.replaceChildren(new Option(ready ? label : 'Najpierw wybierz graczy', ''));
+            winner.disabled = !ready;
+
+            if (ready) {
+                winner.add(new Option(teams.checked ? `A: ${names(a)}` : names(a), teams.checked ? 'A' : a[0].value));
+                winner.add(new Option(teams.checked ? `B: ${names(b)}` : names(b), teams.checked ? 'B' : b[0].value));
             }
+
+            updateSubmit();
         }
-        
-        players1.addEventListener('change', updateWinner);
-        players2.addEventListener('change', updateWinner);
-        
 
-        toggle.addEventListener('change', () => {
-
-
-            if (toggle.checked) {
-                players1.setAttribute('multiple', 'multiple');
-                players2.setAttribute('multiple', 'multiple');
-            } else {
-                players1.removeAttribute('multiple');
-                players2.removeAttribute('multiple');
-            }
-
-            updateWinner();
+        teams.addEventListener('change', () => {
+            [players1, players2].forEach(select => {
+                select.multiple = teams.checked;
+                select.options[0].hidden = teams.checked;
+                select.selectedIndex = teams.checked ? -1 : 0;
+            });
+            updateForm();
         });
 
-        updateWinner();
+        players1.addEventListener('change', updateForm);
+        players2.addEventListener('change', updateForm);
+        winner.addEventListener('change', updateSubmit);
 
+        updateForm();
     </script>
 
 </div>

@@ -303,6 +303,30 @@ th {
 }
 
 
+/* dodawanie meczu */
+
+#winner {
+    width: 80%;
+    max-width: 320px;
+}
+
+#form-info-box {
+    width: fit-content;
+    max-width: 80%;
+    margin: 15px auto 0;
+    padding: 10px;
+    border: 4px ridge #FF0000;
+    color: #FFFF00;
+    font-weight: bold;
+}
+
+input[type="submit"]:disabled {
+    background: #444;
+    border-color: #666;
+    color: #999;
+    cursor: not-allowed;
+}
+
 @media (max-width: 500px) {
     #game-add-players {
         flex-direction: column;
