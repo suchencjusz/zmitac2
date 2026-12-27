@@ -19,6 +19,7 @@ venv_old*/
 .env
 *.env
 venv_old
+app/instance/*.db
 
 # Distribution / packaging
 build/

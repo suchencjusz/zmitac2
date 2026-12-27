@@ -20,6 +20,11 @@ body {
 }
 
 @media (max-width: 600px) {
+    #menu::after,
+    #footer::before {
+        width: 80%;
+    }
+
     .container{    
         margin: 4%;
     }
@@ -37,6 +42,15 @@ body {
 #menu {
     margin-top: 10px;
     margin-bottom: 10px;
+}
+
+#menu::after,
+#footer::before {
+    content: "";
+    display: block;
+    width: 60%;
+    margin: 10px auto;
+    border-bottom: 2px ridge #9e004f;
 }
 
 ul, ol, li {
@@ -288,6 +302,51 @@ th {
     flex-shrink: 0;
 }
 
+
+/* dodawanie meczu */
+
+#winner {
+    width: 80%;
+    max-width: 320px;
+}
+
+.flash,
+#form-info-box,
+#match-summary {
+    width: fit-content;
+    max-width: 80%;
+    margin: 15px auto;
+    padding: 10px;
+    border: 4px ridge #00FF00;
+    font-weight: bold;
+}
+
+.flash-error,
+.flash-danger,
+#form-info-box {
+    border-color: #FF0000;
+    color: #FFFF00;
+}
+
+#match-summary p {
+    margin: 5px 0;
+}
+
+#confirm {
+    display: block;
+    width: 80%;
+    max-width: 320px;
+    margin: 10px auto;
+    padding: 0;
+    border: none;
+    background: none;
+    accent-color: #FF00FF;
+}
+
+#confirm:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
 
 @media (max-width: 500px) {
     #game-add-players {
@@ -601,6 +660,10 @@ input, select, textarea {
     color: #FF0000;
 }
 
+.roles span {
+    margin: 0 6px;
+}
+
 .nowrap {
     white-space: nowrap;
 }
@@ -707,6 +770,10 @@ input, select, textarea {
 
     .form-letter {
         margin: 0 1px;
+    }
+
+    .ranking-table .form-col {
+        display: none;
     }
 }
 

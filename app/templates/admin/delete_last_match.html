@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>Usuń ostatni mecz</h2>
+
+{% if match %}
+<div id="match-summary">
+    {% for mp in match.players %}
+    <p>{{ mp.player.nick }}: <span class="{{ 'win' if mp.is_winner else 'lose' }}">{{ "wygrana" if mp.is_winner else "przegrana" }} ({{ "%+.1f"|format(mp.elo_change) }})</span></p>
+    {% endfor %}
+    <p>{{ "rankingowy" if match.is_ranked else "towarzyski" }}, {{ match.date.strftime('%Y-%m-%d %H:%M') }}</p>
+</div>
+
+<form method="POST" onsubmit="return confirm('Na pewno usunąć ten mecz?')">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+    <input type="hidden" name="match_id" value="{{ match.id }}" />
+
+    <p>Usunięty zostanie ostatnio dodany mecz, a ELO graczy wróci do stanu sprzed niego.</p>
+
+    <button type="submit">Usuń mecz</button>
+</form>
+{% else %}
+<p>Brak meczy</p>
+{% endif %}
+{% endblock %}

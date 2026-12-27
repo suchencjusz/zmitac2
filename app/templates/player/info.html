@@ -12,6 +12,13 @@
 
 <h2>{{ player.nick }}</h2>
 
+{% if player.judge or player.admin %}
+<p class="roles">
+    {% if player.judge %}<span>⚖ sędzia</span>{% endif %}
+    {% if player.admin %}<span>👑 admin</span>{% endif %}
+</p>
+{% endif %}
+
 <div class="player-grid">
 
     <div class="stats-box">

@@ -27,9 +27,9 @@
             <p>vs</p>
             <p> <a class="clear-a" href="{{ url_for('player.info', player_nick=match_players[1].player.nick) }}"> <b> {{ match_players[1].player.nick }} </b> </a></p>                      
         {% else %}
-            <p> <a class="clear-a" href="{{ url_for('player.info', player_nick=match_players[0].player.nick) }}"> <u><b> {{ match_players[1].player.nick }} </u></b> </a></p>
+            <p> <a class="clear-a" href="{{ url_for('player.info', player_nick=match_players[1].player.nick) }}"> <u><b> {{ match_players[1].player.nick }} </u></b> </a></p>
             <p>vs</p>
-            <p> <a class="clear-a" href="{{ url_for('player.info', player_nick=match_players[1].player.nick) }}"> <b> {{ match_players[0].player.nick }} </b> </a></p>  
+            <p> <a class="clear-a" href="{{ url_for('player.info', player_nick=match_players[0].player.nick) }}"> <b> {{ match_players[0].player.nick }} </b> </a></p>  
         {% endif %}
 
     </div>

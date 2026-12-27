@@ -30,7 +30,6 @@ class GameModeOut(GameModeBase):
 
 class PlayerBase(BaseModel):
     nick: str
-    password: str
     judge: bool = False
     admin: bool = False
     elo: float = 1000.0

@@ -1,4 +1,4 @@
-import random
+import secrets
 import string
 
 from crud.player import get_player_by_nick
@@ -18,7 +18,7 @@ judge_bp = Blueprint("judge", __name__)
 
 def generate_random_password(length=12):
     characters = string.ascii_letters + string.digits
-    return "".join(random.choice(characters) for _ in range(length))
+    return "".join(secrets.choice(characters) for _ in range(length))
 
 
 @judge_bp.route("/new_player", methods=["GET", "POST"])

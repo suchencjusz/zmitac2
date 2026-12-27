@@ -1,5 +1,5 @@
+import re
 import time
-from urllib.parse import urlparse
 
 from crud.player import get_player_by_nick
 from extensions import db
@@ -10,15 +10,17 @@ from werkzeug.security import check_password_hash, generate_password_hash
 auth_bp = Blueprint("auth", __name__)
 
 MAX_FAILED_LOGINS = 5
+MAX_FAILED_LOGINS_IP = 20
 FAILED_LOGINS_WINDOW = 300  # sekundy
-failed_logins = {}  # nick -> czasy nieudanych prob
+failed_logins = {}  # nick albo ("ip", adres) -> czasy nieudanych prob
 
 
-def _too_many_failed_logins(nick):
+def _too_many_failed_logins(key, limit):
     now = time.time()
-    attempts = [t for t in failed_logins.get(nick, []) if now - t < FAILED_LOGINS_WINDOW]
-    failed_logins[nick] = attempts
-    return len(attempts) >= MAX_FAILED_LOGINS
+    attempts = [t for t in failed_logins.pop(key, []) if now - t < FAILED_LOGINS_WINDOW]
+    if attempts:
+        failed_logins[key] = attempts
+    return len(attempts) >= limit
 
 
 @auth_bp.route("/login", methods=["GET", "POST"])
@@ -29,25 +31,32 @@ def login():
 
         if not nick or not password:
             flash("Proszę wypełnić wszystkie pola!", "error")
+
             return render_template("auth/login.html")
 
-        if _too_many_failed_logins(nick):
+        ip_key = ("ip", request.remote_addr)
+
+        if _too_many_failed_logins(nick, MAX_FAILED_LOGINS) or _too_many_failed_logins(ip_key, MAX_FAILED_LOGINS_IP):
             flash("Za dużo nieudanych prób logowania, spróbuj za kilka minut.", "error")
+
             return render_template("auth/login.html"), 429
 
         player = get_player_by_nick(db.session, nick)
         if player and check_password_hash(player.password, password):
             failed_logins.pop(nick, None)
+
             login_user(player)
+
             flash("Zalogowano pomyślnie!", "success")
             next_page = request.args.get("next", "")
-            if next_page:
-                next_page = next_page.replace("\\", "")
-                if not urlparse(next_page).netloc and not urlparse(next_page).scheme:
-                    return redirect(next_page)
+
+            # tylko sciezki na naszej stronie: jeden / na poczatku, bez \ i bialych znakow
+            if re.fullmatch(r"/(?!/)[^\\\s]*", next_page):
+                return redirect(next_page)
             return redirect(url_for("index.index"))
 
-        failed_logins.setdefault(nick, []).append(time.time())
+        for key in (nick, ip_key):
+            failed_logins.setdefault(key, []).append(time.time())
         flash("Nieprawidłowy nick lub hasło!", "error")
 
     return render_template("auth/login.html")

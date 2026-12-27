@@ -35,8 +35,8 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
 
     <!-- JS -->
-    <script src="https://unpkg.com/htmx.org@2.0.4"></script>
-    <script src="https://unpkg.com/@simplewebauthn/browser/dist/bundle/index.umd.min.js"></script>
+    <script src="{{ url_for('static', filename='htmx.min.js') }}"></script>
+    <script src="{{ url_for('static', filename='simplewebauthn.min.js') }}"></script>
     <script>
     const { startRegistration, startAuthentication } = SimpleWebAuthnBrowser;
     </script>
@@ -48,18 +48,6 @@
   
 <body>
     <div class="container">
-
-        {% with messages = get_flashed_messages(with_categories=true) %}
-        {% if messages %}
-            <div class="flash-container">
-            {% for category, message in messages %}
-                <div class="flash flash-{{ category }}">
-                    {{ message }}
-                </div>
-            {% endfor %}
-            </div>
-        {% endif %}
-        {% endwith %}
 
         <div id="welcome-section">
             <h1>
@@ -83,12 +71,26 @@
             {% endif %}
         </div>
 
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="flash-container">
+            {% for category, message in messages %}
+                <div class="flash flash-{{ category }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+            </div>
+        {% endif %}
+        {% endwith %}
+
         <div id="content">
         {% block content %}{% endblock %}
         </div>
 
         <div id="footer">
             <p>2026 - Niech żyje ZMiTAC²</p>
+            <p>Dumnie hostowane na <a href="https://mikr.us/?r=25459680">mikr.us</a> • Autor: <a
+                    href="https://github.com/suchencjusz/zmitac2">suchencjusz</a></p>
         </div>
 
     </div>

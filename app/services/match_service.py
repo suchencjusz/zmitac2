@@ -1,6 +1,7 @@
 from crud.match import create_match, get_match_by_id
 from crud.match_player import create_match_player, get_match_players_elo_changes_by_match_id
 from crud.player import get_player_by_id, update_player_elo
+from models.models import Match
 from schemas.schemas import MatchCreate, MatchOut, MatchPlayerCreate, MatchPlayerOut
 from services.elo_service import EloService
 
@@ -85,3 +86,19 @@ class MatchService:
             # Wycofaj wszystkie zmiany w przypadku błędu
             db.rollback()
             raise e
+
+    @staticmethod
+    def delete_last_match(db, match_id: int) -> bool:
+        # tylko ostatnio dodany mecz, wtedy wystarczy odjac zmiany ELO bez przeliczania reszty
+        match = db.query(Match).order_by(Match.id.desc()).first()
+
+        if match is None or match.id != match_id:
+            return False
+
+        for match_player in match.players:
+            match_player.player.elo -= match_player.elo_change
+            db.delete(match_player)
+
+        db.delete(match)
+        db.commit()
+        return True
