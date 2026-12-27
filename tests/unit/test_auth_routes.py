@@ -1,5 +1,6 @@
 import base64
 
+import pytest
 from models.models import Player
 from routes import auth_bp as auth_module
 from werkzeug.security import generate_password_hash
@@ -46,3 +47,22 @@ def test_webauthn_login_with_unknown_key_is_rejected(test_client):
 
     assert res.status_code == 400
     assert res.get_json()["verified"] is False
+
+
+@pytest.mark.parametrize(
+    "next_page, expected",
+    [
+        ("/match/add", "/match/add"),
+        ("//zla.pl", "/"),
+        ("///zla.pl", "/"),
+        ("/\\zla.pl", "/"),
+        ("/\t/zla.pl", "/"),
+        ("https://zla.pl", "/"),
+    ],
+)
+def test_login_redirects_only_to_own_pages(app, test_client, next_page, expected):
+    auth_module.failed_logins.clear()
+    data = {"nick": "admin", "password": "admin123"}
+    res = test_client.post("/auth/login", query_string={"next": next_page}, data=data)
+    assert res.status_code == 302
+    assert res.headers["Location"] == expected
