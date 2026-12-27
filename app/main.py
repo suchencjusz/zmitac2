@@ -31,6 +31,7 @@ def create_app(config: Config) -> Flask:
         SECRET_KEY=config.SECRET_KEY.get_secret_value(),
         SQLALCHEMY_DATABASE_URI=config.DATABASE_URL,
         SQLALCHEMY_TRACK_MODIFICATIONS=False,
+        SQLALCHEMY_ENGINE_OPTIONS={"pool_pre_ping": True},
         PERMANENT_SESSION_LIFETIME=config.get_session_lifetime(),
         DEBUG=config.DEBUG,
         WTF_CSRF_ENABLED=config.WTF_CSRF_ENABLED,
