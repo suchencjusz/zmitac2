@@ -391,6 +391,20 @@ select[multiple] option:checked {
 
 /* matches all */
 
+.match-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: center;
+    gap: 10px;
+    margin: 15px 0;
+}
+
+.match-filters select {
+    display: block;
+    max-width: 150px;
+}
+
 .match-ranked {
     box-shadow: 0 2px 8px rgba(255, 215, 0, 0.3);
     border-left: 3px solid rgba(255, 215, 0, 0.6);

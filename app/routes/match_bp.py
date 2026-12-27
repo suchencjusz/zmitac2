@@ -3,6 +3,7 @@ import datetime
 from crud.match import get_last_match
 from crud.match_player import get_all_matches_with_nicknames
 from crud.player import get_all_players, get_player_by_id
+from crud.stats import get_match_years
 from decorators import judge_required
 from extensions import generate_elegant_datetime_ago, get_db
 from flask import Blueprint, flash, redirect, render_template, request, url_for
@@ -10,6 +11,7 @@ from flask_login import current_user, login_required
 from flask_wtf.csrf import CSRFProtect
 from schemas.schemas import MatchCreateWithPlayersID
 from services.match_service import MatchService
+from utils.chart import DAYS, MONTHS
 
 csrf = CSRFProtect()
 
@@ -19,10 +21,30 @@ match_bp = Blueprint("match", __name__)
 
 @match_bp.route("/all", methods=["GET"])
 def all():
-    matches = get_all_matches_with_nicknames(get_db())
+    filters = {name: request.args.get(name) for name in ("player", "rival") if request.args.get(name)}
+    for name in ("year", "month", "day", "hour", "ranked"):
+        value = request.args.get(name, type=int)  # puste i bledne wartosci sa pomijane
+        if value is not None:
+            filters[name] = value
+
+    matches = get_all_matches_with_nicknames(get_db(), filters=filters)
     last_match = get_last_match(get_db())
     last_match_str = generate_elegant_datetime_ago(last_match.date) if last_match else ""
-    return render_template("match/all.html", matches=matches, last_match_str=last_match_str)
+
+    nicks = [(player.nick, player.nick) for player in get_all_players(get_db())]
+    selects = [
+        ("player", "Gracz", nicks),
+        ("rival", "Przeciwnik", nicks),
+        ("year", "Rok", [(year, year) for year in get_match_years(get_db())]),
+        ("month", "Miesiąc", list(enumerate(MONTHS, 1))),
+        ("day", "Dzień", list(enumerate(DAYS))),
+        ("hour", "Godzina", [(hour, f"{hour}:00") for hour in range(24)]),
+        ("ranked", "Rodzaj", [(1, "rankingowe"), (0, "towarzyskie")]),
+    ]
+
+    return render_template(
+        "match/all.html", matches=matches, last_match_str=last_match_str, filters=filters, selects=selects
+    )
 
 
 # todo: game from db ofc

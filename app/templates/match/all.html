@@ -3,9 +3,24 @@
 {% block content %}
 
 <div id="stats-matches-short">
-    <h2>Wszystkie mecze ({{ matches|length }})</h2>
+    <h2>{{ "Znalezione mecze" if filters else "Wszystkie mecze" }} ({{ matches|length }})</h2>
 
-    {% if last_match_str %}Ostatni mecz: {{ last_match_str }}.{% endif %}
+    <form method="GET" class="match-filters">
+        {% for name, label, options in selects %}
+        <label>{{ label }}
+            <select name="{{ name }}">
+                <option value="">-</option>
+                {% for value, text in options %}
+                <option value="{{ value }}"{% if filters.get(name) == value %} selected{% endif %}>{{ text }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        {% endfor %}
+        <button type="submit">Filtruj</button>
+        {% if filters %}<a href="{{ url_for('match.all') }}">Wyczyść</a>{% endif %}
+    </form>
+
+    {% if last_match_str and not filters %}Ostatni mecz: {{ last_match_str }}.{% endif %}
 
     <div class="table-wrapper">
         <table>
@@ -37,6 +52,8 @@
                 </td>
 
             </tr>
+            {% else %}
+            <tr><td colspan="3">Brak meczy</td></tr>
             {% endfor %}
         </table>
     </div>

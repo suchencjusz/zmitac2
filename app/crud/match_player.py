@@ -6,7 +6,7 @@ from schemas.schemas import (
     MatchWithPlayers,
     PlayerOut,
 )
-from sqlalchemy import and_, func, or_, select
+from sqlalchemy import and_, extract, func, or_, select
 from sqlalchemy.orm import joinedload
 from utils.chart import BASE_ELO
 
@@ -168,7 +168,35 @@ def get_match_players_elo_changes_by_match_id(db, match_id: int) -> list[MatchPl
 #     return results
 
 
-def get_all_matches_with_nicknames(db, since=None, limit=None) -> list[MatchWithPlayers]:
+def filter_matches(query, player=None, rival=None, year=None, month=None, day=None, hour=None, ranked=None):
+    # day: 0 = poniedzialek, 6 = niedziela; rival ma sens tylko jako przeciwnik gracza player
+
+    def played(nick: str, *conditions):
+        return Match.players.any(and_(MatchPlayer.player.has(nick=nick), *conditions))
+
+    if player and rival:
+        query = query.filter(
+            or_(
+                and_(played(player, MatchPlayer.is_winner), played(rival, ~MatchPlayer.is_winner)),
+                and_(played(player, ~MatchPlayer.is_winner), played(rival, MatchPlayer.is_winner)),
+            )
+        )
+    elif player or rival:
+        query = query.filter(played(player or rival))
+
+    # baza liczy dni od niedzieli
+    dow = None if day is None else (day + 1) % 7
+    for field, value in (("year", year), ("month", month), ("dow", dow), ("hour", hour)):
+        if value is not None:
+            query = query.filter(extract(field, Match.date) == value)
+
+    if ranked is not None:
+        query = query.filter(Match.is_ranked == bool(ranked))
+
+    return query
+
+
+def get_all_matches_with_nicknames(db, since=None, limit=None, filters=None) -> list[MatchWithPlayers]:
     # mankament nie spojosci nazw players->match_players (dupcyc to)
 
     query = (
@@ -182,6 +210,8 @@ def get_all_matches_with_nicknames(db, since=None, limit=None) -> list[MatchWith
 
     if since:
         query = query.filter(Match.date >= since)
+    if filters:
+        query = filter_matches(query, **filters)
     if limit:
         query = query.limit(limit)
 
