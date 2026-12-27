@@ -194,6 +194,18 @@ def test_import_of_unsorted_matches_counts_elo_by_date(app, test_client):
     assert changes[1] < 19
 
 
+def test_import_only_without_existing_matches(app, test_client):
+    from models.models import Match
+
+    test_client.post("/auth/login", data={"nick": "admin", "password": "admin123"})
+    row = "1,['i1'],['i2'],a,2025-07-02 12:00:00,False"
+    import_csv(test_client, row)
+    page = import_csv(test_client, row)
+
+    assert "tylko do pustej bazy" in page
+    assert Match.query.count() == 1
+
+
 def test_match_from_the_future_is_rejected(app, test_client):
     import datetime
 

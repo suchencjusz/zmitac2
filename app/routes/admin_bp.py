@@ -161,6 +161,10 @@ def add_gamemode():
 @admin_required
 def import_matches():
     if request.method == "POST":
+        if Match.query.first():
+            flash("Mecze można importować tylko do pustej bazy.", "error")
+            return redirect(url_for("admin.import_matches"))
+
         csv_file = request.files.get("file")
         if not csv_file:
             flash("Proszę wybrać plik CSV!", "error")
