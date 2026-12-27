@@ -168,3 +168,27 @@ def test_only_admin_can_set_match_date(app, test_client):
     judge_date = add_match_as("sedzia", "Haslo123!")
     assert abs(datetime.datetime.now() - judge_date) < datetime.timedelta(minutes=1)
     assert add_match_as("admin", "admin123") == datetime.datetime(2020, 1, 1, 12, 0)
+
+
+def import_csv(test_client, *rows):
+    import io
+
+    content = "\n".join(["id,a,b,winner,date,multi_game", *rows])
+    data = {"file": (io.BytesIO(content.encode()), "m.csv")}
+    return test_client.post("/admin/import_matches", data=data, follow_redirects=True).get_data(as_text=True)
+
+
+def test_import_of_unsorted_matches_counts_elo_by_date(app, test_client):
+    from models.models import Match
+
+    test_client.post("/auth/login", data={"nick": "admin", "password": "admin123"})
+    import_csv(
+        test_client,
+        "1,['i1'],['i2'],a,2025-07-02 12:00:00,False",
+        "2,['i1'],['i2'],a,2025-07-03 12:00:00,False",
+    )
+
+    older, newer = Match.query.order_by(Match.date).all()
+    changes = [next(mp.elo_change for mp in m.players if mp.is_winner) for m in (older, newer)]
+    assert changes[0] == 19
+    assert changes[1] < 19

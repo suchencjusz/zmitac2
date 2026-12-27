@@ -252,12 +252,16 @@ def import_matches():
                 )
 
                 try:
-                    MatchService.process_match(db.session, match_data)
+                    MatchService.process_match(db.session, match_data, recalculate=False)
                     imported_count += 1
                 except Exception as e:
                     print(f"Error importing match: {e}")
                     skipped_count += 1
                     continue
+
+            # raz na koncu, przeliczanie po kazdym meczu trwaloby za dlugo
+            MatchService.recalculate_elo(db.session)
+            db.session.commit()
 
             flash(f"Zaimportowano {imported_count} meczy. Pominięto {skipped_count}.", "success")
 
