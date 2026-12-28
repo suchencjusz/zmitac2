@@ -1,5 +1,6 @@
 import datetime
 
+from crud.game_mode import get_default_game_mode
 from crud.match import get_last_match
 from crud.match_player import get_all_matches_with_nicknames
 from crud.player import get_all_players, get_player_by_id
@@ -168,7 +169,7 @@ def add():
                 date=date,
                 is_ranked=is_ranked,
                 additional_info=additional_info,
-                game_mode_id=1,
+                game_mode_id=get_default_game_mode(get_db()).id,
                 creator_id=current_user.id,
                 players_ids_winners=_winners,
                 players_ids_losers=_losers,

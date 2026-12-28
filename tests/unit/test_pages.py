@@ -262,3 +262,30 @@ def test_winner_must_play_in_the_match(app, test_client):
 
     test_client.post("/match/add", data=form | {"winner": b})
     assert Match.query.count() == 1
+
+
+def add_two_players():
+    from extensions import db
+    from models.models import Player
+
+    players = [Player(nick=f"gracz{i}", password="x") for i in range(2)]
+    db.session.add_all(players)
+    db.session.commit()
+    return [p.id for p in players]
+
+
+def test_match_can_be_added_when_default_game_mode_has_other_id(app, test_client):
+    # tak jest na postgresie po wyczyszczeniu bazy
+    from extensions import db
+    from models.models import GameMode, Match
+
+    test_client.post("/auth/login", data={"nick": "admin", "password": "admin123"})
+    a, b = add_two_players()
+    db.session.delete(db.session.get(GameMode, 1))
+    db.session.commit()
+    db.session.add(GameMode(id=7, name="8-ball"))
+    db.session.commit()
+
+    form = {"players1": a, "players2": b, "winner": a, "date": "2026-01-01", "time": "12:00"}
+    test_client.post("/match/add", data=form)
+    assert Match.query.one().game_mode_id == 7
