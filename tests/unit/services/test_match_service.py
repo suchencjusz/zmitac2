@@ -227,3 +227,13 @@ def test_deleting_older_match_recalculates_later_ones(db_session, create_test_pl
     assert MatchService.delete_last_match(db_session, older.id)
     assert (a.elo, b.elo) == pytest.approx((1019.0, 981.0))
     assert [mp.elo_change for mp in later.players] == pytest.approx([19.0, -19.0])
+
+
+def test_recalculation_ignores_friendly_matches(db_session, create_test_players, create_test_gamemodes):
+    a, b, *_ = create_test_players
+    friendly = play(db_session, a, b, 1, is_ranked=False)
+    play(db_session, a, b, 2)
+    MatchService.recalculate_elo(db_session)
+
+    assert [mp.elo_change for mp in friendly.players] == [0, 0]
+    assert (a.elo, b.elo) == (1019.0, 981.0)

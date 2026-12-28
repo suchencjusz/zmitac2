@@ -38,6 +38,7 @@ def matches(test_client):
         ("hour=0", 1),
         ("player=ala", 3),
         ("player=ala&rival=bolek", 2),  # wspolna druzyna to nie rywale
+        ("player=ala&rival=bolek&day=1", 0),  # we wtorek grali tylko razem
         ("rival=celina", 2),
         ("ranked=0", 1),
         ("ranked=1", 3),

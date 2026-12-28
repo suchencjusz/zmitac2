@@ -306,3 +306,20 @@ def test_warning_when_same_players_have_a_match_within_five_minutes(app, test_cl
     assert warning in add("12:05", b)
     assert warning not in add("12:11", a)
     assert Match.query.count() == 3  # samo ostrzezenie, bez blokady
+
+
+def test_judge_cannot_open_any_admin_page(app, test_client):
+    from extensions import db
+    from models.models import Player
+    from werkzeug.security import generate_password_hash
+
+    db.session.add(Player(nick="sedzia", password=generate_password_hash("Haslo123!"), judge=True))
+    db.session.commit()
+    test_client.post("/auth/login", data={"nick": "sedzia", "password": "Haslo123!"})
+    assert test_client.get("/match/add").status_code == 200
+
+    rules = [rule for rule in app.url_map.iter_rules() if rule.endpoint.startswith("admin.")]
+    assert len(rules) > 5
+    for rule in rules:
+        response = test_client.open(rule.rule, method="GET" if "GET" in rule.methods else "POST")
+        assert response.status_code == 302 and response.location == "/", rule.rule
