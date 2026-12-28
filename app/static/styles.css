@@ -58,6 +58,18 @@ ul, ol, li {
     padding: 0;
     list-style: none;
 }
+
+.bullet-list {
+    width: fit-content;
+    margin: 0 auto;
+    padding-left: 20px;
+    text-align: left;
+}
+
+.bullet-list li {
+    list-style: disc;
+}
+
 /*              */
 /*  animations  */
 /*              */
@@ -111,9 +123,21 @@ ul, ol, li {
 
 .actions-container {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
-    gap: 10px;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
     padding: 10px;
+}
+
+.actions-container .stats-box + .stats-box {
+    margin: 0;
+}
+
+.actions-container h2 {
+    margin: 0 0 10px;
+}
+
+.actions-container li {
+    margin: 6px 0;
 }
 
 #action {
@@ -391,6 +415,28 @@ select[multiple] option:checked {
 
 /* matches all */
 
+.match-filters {
+    margin: 15px 0;
+}
+
+.match-filters form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.match-filters summary {
+    display: inline-block;
+}
+
+.match-filters select {
+    display: block;
+    max-width: 150px;
+}
+
 .match-ranked {
     box-shadow: 0 2px 8px rgba(255, 215, 0, 0.3);
     border-left: 3px solid rgba(255, 215, 0, 0.6);
@@ -409,6 +455,23 @@ select[multiple] option:checked {
 .match-friendly:hover {
     /* box-shadow: 0 4px 12px rgba(100, 149, 237, 0.3); */
     background-color: rgba(100, 149, 237, 0.1);
+}
+
+.clickable-cell {
+    vertical-align: middle;
+}
+
+.clickable-cell .cell-link {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+    text-align: center;
+    padding: 8px;
+    margin: -8px;
+}
+
+.clickable-cell .cell-link:hover {
+    background-color: rgba(0, 0, 0, 0.05);
 }
 
 /* special marqque for fit-in */
@@ -488,7 +551,7 @@ a.clear-a {
 
 /* basic buttons */
 
-button, input[type="submit"] {
+button, input[type="submit"], .match-filters summary {
     background: linear-gradient(to bottom, #FF00FF, #800080);
     color: #FFFFFF;
     border: 3px outset #FF00FF;
@@ -497,7 +560,7 @@ button, input[type="submit"] {
     cursor: pointer;
 }
 
-button:hover, input[type="submit"]:hover {
+button:hover, input[type="submit"]:hover, .match-filters summary:hover {
     background: linear-gradient(to bottom, #800080, #FF00FF);
 }
 
@@ -747,6 +810,73 @@ input, select, textarea {
     fill: yellowgreen;
 }
 
+/* strona statystyk, reszta stylu wspolna z .elo-chart */
+
+.stats-chart {
+    max-width: 560px;
+}
+
+.relations-chart {
+    max-width: 700px;
+}
+
+@media screen and (min-width: 601px) {
+    .heatmap-chart {
+        font-size: 18px;
+    }
+}
+
+.level-0 { fill: #1a1a1a; background-color: #1a1a1a; }
+.level-1 { fill: #4b0055; background-color: #4b0055; }
+.level-2 { fill: #9e004f; background-color: #9e004f; }
+.level-3 { fill: #ff0085; background-color: #ff0085; }
+.level-4 { fill: #ff8c00; background-color: #ff8c00; }
+.level-5 { fill: #FFFF00; background-color: #FFFF00; }
+
+.heatmap-legend i {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    margin: 0 2px;
+    vertical-align: middle;
+}
+
+.stats-chart .bar {
+    fill: #ff0085;
+}
+
+.relation line {
+    stroke: #ff0085;
+    stroke-opacity: 0.45;
+}
+
+.relation text,
+.picked .relation {
+    display: none;
+}
+
+.picked .relation.active,
+.picked .relation.active text {
+    display: inline;
+}
+
+.picked .relation.active line {
+    stroke-opacity: 1;
+}
+
+.node {
+    cursor: pointer;
+}
+
+.stats-chart .node text {
+    fill: #00FF00;
+    font-weight: bold;
+}
+
+.picked .node:not(.active) {
+    opacity: 0.25;
+}
+
 /* ranking */
 
 .form-letter {
@@ -777,3 +907,13 @@ input, select, textarea {
     }
 }
 
+/* dokumentacja api */
+
+.api-example {
+    margin: 10px;
+    padding: 10px;
+    overflow-x: auto;
+    border: 1px solid #444;
+    color: #FFFF00;
+    text-align: left;
+}

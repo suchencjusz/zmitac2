@@ -23,7 +23,7 @@ def all():
     return render_template("player/all.html", players=players, summary=get_players_summary(db.session))
 
 
-@player_bp.route("/info/<string:player_nick>", methods=["GET"])
+@player_bp.route("/info/<path:player_nick>", methods=["GET"])
 def info(player_nick):
     player = get_player_by_nick(db.session, player_nick)
 

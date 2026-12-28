@@ -10,6 +10,11 @@ def get_game_mode(db: Session, game_mode_id: int) -> GameMode:
     return db.query(GameMode).filter(GameMode.id == game_mode_id).first()
 
 
+def get_default_game_mode(db: Session) -> GameMode:
+    # najstarszy tryb; po wyczyszczeniu bazy nie musi miec id 1
+    return db.query(GameMode).order_by(GameMode.id).first()
+
+
 def get_game_modes(db: Session) -> list[GameMode]:
     return db.query(GameMode).order_by(GameMode.name).all()
 

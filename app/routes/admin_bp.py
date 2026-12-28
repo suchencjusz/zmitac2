@@ -2,6 +2,7 @@ import ast
 import csv
 import datetime
 import io
+import json
 import os
 import secrets
 
@@ -14,7 +15,9 @@ from flask_login import current_user, login_required
 from flask_wtf.csrf import CSRFProtect
 from models.models import GameMode, Match, Player
 from schemas.schemas import MatchCreateWithPlayersID, PlayerCreate
+from services import transfer_service
 from services.match_service import MatchService
+from sqlalchemy.exc import SQLAlchemyError
 from werkzeug.security import check_password_hash, generate_password_hash
 
 csrf = CSRFProtect()
@@ -161,13 +164,29 @@ def add_gamemode():
 @admin_required
 def import_matches():
     if request.method == "POST":
-        csv_file = request.files.get("file")
-        if not csv_file:
-            flash("Proszę wybrać plik CSV!", "error")
+        if Match.query.first():
+            flash("Mecze można importować tylko do pustej bazy.", "error")
+            return redirect(url_for("admin.import_matches"))
+
+        file = request.files.get("file")
+        if not file:
+            flash("Proszę wybrać plik!", "error")
+            return redirect(url_for("admin.import_matches"))
+
+        if file.filename.lower().endswith(".json"):
+            try:
+                count = transfer_service.import_matches(db.session, file.read())
+                flash(f"Zaimportowano {count} meczy.", "success")
+            except ValueError as e:
+                db.session.rollback()
+                flash(f"Nic nie zaimportowano. {e}", "error")
+            except SQLAlchemyError:
+                db.session.rollback()
+                flash("Nic nie zaimportowano. Baza odrzuciła dane z pliku.", "error")
             return redirect(url_for("admin.import_matches"))
 
         try:
-            csv_content = csv_file.stream.read().decode("utf-8").splitlines()
+            csv_content = file.stream.read().decode("utf-8").splitlines()
             csv_reader = csv.reader(csv_content)
             next(csv_reader)  # skip header
 
@@ -252,12 +271,16 @@ def import_matches():
                 )
 
                 try:
-                    MatchService.process_match(db.session, match_data)
+                    MatchService.process_match(db.session, match_data, recalculate=False)
                     imported_count += 1
                 except Exception as e:
                     print(f"Error importing match: {e}")
                     skipped_count += 1
                     continue
+
+            # raz na koncu, przeliczanie po kazdym meczu trwaloby za dlugo
+            MatchService.recalculate_elo(db.session)
+            db.session.commit()
 
             flash(f"Zaimportowano {imported_count} meczy. Pominięto {skipped_count}.", "success")
 
@@ -268,6 +291,19 @@ def import_matches():
         return redirect(url_for("admin.import_matches"))
 
     return render_template("admin/import_matches.html")
+
+
+@admin_bp.route("/export_zmitac2")
+@login_required
+@admin_required
+def export_zmitac2():
+    data = json.dumps(transfer_service.export_matches(db.session), ensure_ascii=False, indent=2)
+    filename = f"zmitac2-{datetime.date.today()}.json"
+    return Response(
+        data,
+        mimetype="application/json",
+        headers={"Content-Disposition": f"attachment; filename={filename}"},
+    )
 
 
 @admin_bp.route("/export_matches")

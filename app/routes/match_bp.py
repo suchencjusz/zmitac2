@@ -1,8 +1,10 @@
 import datetime
 
-from crud.match import get_last_match
+from crud.game_mode import get_default_game_mode
+from crud.match import get_last_match, has_similar_match
 from crud.match_player import get_all_matches_with_nicknames
 from crud.player import get_all_players, get_player_by_id
+from crud.stats import get_match_years
 from decorators import judge_required
 from extensions import generate_elegant_datetime_ago, get_db
 from flask import Blueprint, flash, redirect, render_template, request, url_for
@@ -10,6 +12,7 @@ from flask_login import current_user, login_required
 from flask_wtf.csrf import CSRFProtect
 from schemas.schemas import MatchCreateWithPlayersID
 from services.match_service import MatchService
+from utils.chart import DAYS, MONTHS
 
 csrf = CSRFProtect()
 
@@ -19,10 +22,30 @@ match_bp = Blueprint("match", __name__)
 
 @match_bp.route("/all", methods=["GET"])
 def all():
-    matches = get_all_matches_with_nicknames(get_db())
+    filters = {name: request.args.get(name) for name in ("player", "rival") if request.args.get(name)}
+    for name in ("year", "month", "day", "hour", "ranked"):
+        value = request.args.get(name, type=int)  # puste i bledne wartosci sa pomijane
+        if value is not None:
+            filters[name] = value
+
+    matches = get_all_matches_with_nicknames(get_db(), filters=filters)
     last_match = get_last_match(get_db())
     last_match_str = generate_elegant_datetime_ago(last_match.date) if last_match else ""
-    return render_template("match/all.html", matches=matches, last_match_str=last_match_str)
+
+    nicks = [(player.nick, player.nick) for player in get_all_players(get_db())]
+    selects = [
+        ("player", "Gracz", nicks),
+        ("rival", "Przeciwnik", nicks),
+        ("year", "Rok", [(year, year) for year in get_match_years(get_db())]),
+        ("month", "Miesiąc", list(enumerate(MONTHS, 1))),
+        ("day", "Dzień", list(enumerate(DAYS))),
+        ("hour", "Godzina", [(hour, f"{hour}:00") for hour in range(24)]),
+        ("ranked", "Rodzaj", [(1, "rankingowe"), (0, "towarzyskie")]),
+    ]
+
+    return render_template(
+        "match/all.html", matches=matches, last_match_str=last_match_str, filters=filters, selects=selects
+    )
 
 
 # todo: game from db ofc
@@ -83,9 +106,16 @@ def add():
             players_ids_losers=players_ids_losers,
         )
 
+        is_similar = has_similar_match(get_db(), date, players_ids_winners + players_ids_losers)
+
         try:
             MatchService.process_match(get_db(), match_data)
             flash("Mecz dodany pomyślnie.", "success")
+            if is_similar:
+                flash(
+                    "Ci sami gracze mają już mecz w odstępie do 5 minut. Jeśli to pomyłka, admin może usunąć ostatni.",
+                    "danger",
+                )
         except Exception as e:
             flash(f"Wystąpił błąd podczas dodawania meczu: {str(e)}", "danger")
 
@@ -117,6 +147,8 @@ def add():
             flash("Gracze nie mogą się powtarzać.", "danger")
         elif not winner:
             flash("Musisz wybrać zwycięzcę.", "danger")
+        elif winner not in (("A", "B") if teams else players1 + players2):
+            flash("Zwycięzca musi grać w tym meczu.", "danger")
         elif len(players1) != len(players2):
             flash("Drużyny muszą mieć taki sam rozmiar.", "danger")
         else:
@@ -144,7 +176,7 @@ def add():
                 date=date,
                 is_ranked=is_ranked,
                 additional_info=additional_info,
-                game_mode_id=1,
+                game_mode_id=get_default_game_mode(get_db()).id,
                 creator_id=current_user.id,
                 players_ids_winners=_winners,
                 players_ids_losers=_losers,

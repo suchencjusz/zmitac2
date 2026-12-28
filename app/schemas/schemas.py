@@ -1,7 +1,7 @@
 import datetime
-from typing import Optional
+from typing import Annotated, Optional
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, NaiveDatetime
 
 #
 # --- GAME MODE ---
@@ -131,3 +131,20 @@ class MatchPlayerOut(MatchPlayerBase):
 class MatchWithPlayers(MatchOut):
     winners: list[PlayerOut] = []
     losers: list[PlayerOut] = []
+
+
+#
+# --- EKSPORT / IMPORT ---
+#
+
+Nick = Annotated[str, Field(min_length=1, max_length=64)]
+
+
+class MatchTransfer(BaseModel):
+    date: NaiveDatetime
+    is_ranked: bool
+    game_mode: Annotated[str, Field(min_length=1)]
+    additional_info: Optional[str] = None
+    judge: Nick
+    winners: Annotated[list[Nick], Field(min_length=1)]
+    losers: Annotated[list[Nick], Field(min_length=1)]
