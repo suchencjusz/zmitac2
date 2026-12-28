@@ -8,7 +8,7 @@
 <p>Plik .json to pełny eksport ZMiTAC <sup>2</sup>. Plik .csv to dane z ZMiTAC <sup>1</sup> albo eksport uproszczony, bez notatek, sędziów i podziału na mecze rankingowe i towarzyskie.</p>
 
 <div class="basic-form">
-    <form method="POST" enctype="multipart/form-data">
+    <form method="POST" enctype="multipart/form-data" onsubmit="this.querySelector('button').disabled = true">
         <input type="hidden" name="csrf_token" value = "{{ csrf_token() }}" />  
 
         <input type="file" id="file" name="file" accept=".json,.csv" required>

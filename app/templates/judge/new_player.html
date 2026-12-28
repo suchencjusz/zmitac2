@@ -9,7 +9,7 @@
         <input type="hidden" name="csrf_token" value = "{{ csrf_token() }}" />  
 
         <div class="form-group">
-            <input type="text" id="nick" name="nick" placeholder="nick" required>
+            <input type="text" id="nick" name="nick" placeholder="nick" maxlength="64" required>
         </div>
 
         <button type="submit">Dodaj gracza</button>
