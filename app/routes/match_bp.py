@@ -1,7 +1,7 @@
 import datetime
 
 from crud.game_mode import get_default_game_mode
-from crud.match import get_last_match
+from crud.match import get_last_match, has_similar_match
 from crud.match_player import get_all_matches_with_nicknames
 from crud.player import get_all_players, get_player_by_id
 from crud.stats import get_match_years
@@ -106,9 +106,16 @@ def add():
             players_ids_losers=players_ids_losers,
         )
 
+        is_similar = has_similar_match(get_db(), date, players_ids_winners + players_ids_losers)
+
         try:
             MatchService.process_match(get_db(), match_data)
             flash("Mecz dodany pomyślnie.", "success")
+            if is_similar:
+                flash(
+                    "Ci sami gracze mają już mecz w odstępie do 5 minut. Jeśli to pomyłka, admin może usunąć ostatni.",
+                    "danger",
+                )
         except Exception as e:
             flash(f"Wystąpił błąd podczas dodawania meczu: {str(e)}", "danger")
 

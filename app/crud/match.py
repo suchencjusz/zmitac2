@@ -1,3 +1,5 @@
+from datetime import datetime, timedelta
+
 from crud import commit_or_flush
 from models.models import Match
 from schemas.schemas import MatchCreate, MatchOut
@@ -49,3 +51,10 @@ def get_last_match(db) -> MatchOut | None:
 
 def get_all_matches(db):
     return db.query(Match).all()
+
+
+def has_similar_match(db, date: datetime, players_ids: list[int]) -> bool:
+    # ci sami gracze w odstepie do 5 minut, pewnie ktos wpisal ten sam mecz drugi raz
+    margin = timedelta(minutes=5)
+    matches = db.query(Match).filter(Match.date.between(date - margin, date + margin))
+    return any({mp.player_id for mp in match.players} == set(players_ids) for match in matches)

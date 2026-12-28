@@ -289,3 +289,20 @@ def test_match_can_be_added_when_default_game_mode_has_other_id(app, test_client
     form = {"players1": a, "players2": b, "winner": a, "date": "2026-01-01", "time": "12:00"}
     test_client.post("/match/add", data=form)
     assert Match.query.one().game_mode_id == 7
+
+
+def test_warning_when_same_players_have_a_match_within_five_minutes(app, test_client):
+    from models.models import Match
+
+    test_client.post("/auth/login", data={"nick": "admin", "password": "admin123"})
+    a, b = add_two_players()
+
+    def add(time, winner):
+        form = {"players1": a, "players2": b, "winner": winner, "date": "2026-01-01", "time": time}
+        return test_client.post("/match/add", data=form, follow_redirects=True).get_data(as_text=True)
+
+    warning = "Ci sami gracze mają już mecz"
+    assert warning not in add("12:00", a)
+    assert warning in add("12:05", b)
+    assert warning not in add("12:11", a)
+    assert Match.query.count() == 3  # samo ostrzezenie, bez blokady
