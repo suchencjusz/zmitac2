@@ -24,6 +24,6 @@ python-dotenv==1.2.5
 pytz==2026.6
 SQLAlchemy==2.0.38
 typing_extensions==4.12.2
-webauthn==2.5.1
+webauthn==3.1.0
 Werkzeug==3.1.9
 WTForms==3.3.2
